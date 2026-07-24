@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 7 · Week 1 Review</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#f6f8fa;--surface:#fff;--surface2:#eef1f5;--border:#dde2ea;
+  --text:#181c24;--muted:#6b7588;--accent:#2d6be4;--green:#1a8a52;
+  --amber:#c47d0a;--red:#c0392b;--purple:#6b3fa0;
+  --cbre:#003f2d;--cbre-light:#006a4e;--cbre-accent:#17e88f;
+  --sans:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+.topbar{background:var(--cbre);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.day-pill{background:var(--cbre-accent);color:var(--cbre);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--mono);}
+.topbar-title{font-size:15px;font-weight:700;color:white;}
+.topbar-sub{font-size:12px;color:rgba(255,255,255,0.5);margin-left:auto;}
+nav{display:flex;background:var(--surface);border-bottom:2px solid var(--border);padding:0 24px;overflow-x:auto;}
+.tab{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);border:none;background:transparent;font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.page{display:none;max-width:900px;margin:0 auto;padding:32px 24px 80px;}
+.page.active{display:block;}
+.hero{padding:32px 0 28px;}
+.hero-badge{display:inline-block;background:rgba(45,107,228,0.1);border:1px solid rgba(45,107,228,0.3);color:var(--accent);font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.hero h1 span{color:var(--accent);}
+.hero p{font-size:15px;color:var(--muted);margin-top:10px;max-width:520px;line-height:1.6;}
+.divider{display:flex;align-items:center;gap:12px;margin:28px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-text{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.highlight-box{border-radius:12px;padding:16px 20px;margin:14px 0;display:flex;align-items:flex-start;gap:14px;}
+.highlight-box.blue{background:#eff6ff;border:1px solid #bfdbfe;}
+.highlight-box.green{background:#f0fdf4;border:1px solid #bbf7d0;}
+.highlight-box.amber{background:#fffbeb;border:1px solid #fde68a;}
+.highlight-box.cbre{background:#f0fdf7;border:1px solid #6ee7b7;}
+.hb-icon{font-size:22px;flex-shrink:0;margin-top:2px;}
+.hb-text{font-size:14px;color:#3a4050;line-height:1.7;}
+.hb-text strong{color:var(--text);font-weight:700;}
+/* WEEK TIMELINE */
+.week-timeline{margin:24px 0;}
+.wt-item{display:flex;gap:16px;margin-bottom:4px;cursor:pointer;}
+.wt-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.wt-circle{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid var(--border);background:var(--surface2);transition:all 0.2s;flex-shrink:0;}
+.wt-item:hover .wt-circle,.wt-item.selected .wt-circle{border-color:var(--accent);background:#eff6ff;}
+.wt-line{width:2px;flex:1;background:var(--border);min-height:16px;}
+.wt-item:last-child .wt-line{display:none;}
+.wt-content{padding:8px 0 16px;}
+.wt-day{font-size:10px;font-weight:700;color:var(--muted);font-family:var(--mono);margin-bottom:2px;}
+.wt-title{font-size:14px;font-weight:700;margin-bottom:4px;}
+.wt-summary{font-size:13px;color:var(--muted);line-height:1.5;}
+.wt-detail{background:var(--surface2);border-radius:8px;padding:12px 14px;margin-top:10px;font-size:13px;color:#3a4050;line-height:1.7;display:none;}
+.wt-detail.show{display:block;}
+/* HIERARCHY */
+.hierarchy{margin:20px 0;}
+.h-level{border-radius:10px;padding:14px 18px;margin-bottom:4px;cursor:pointer;transition:all 0.2s;border:1px solid transparent;}
+.h-level:hover{filter:brightness(0.97);}
+.h-level.l1{background:#eff6ff;border-color:#bfdbfe;margin-left:0;}
+.h-level.l2{background:#f5f3ff;border-color:#ddd6fe;margin-left:20px;}
+.h-level.l3{background:#fdf4ff;border-color:#f5d0fe;margin-left:40px;}
+.h-level.l4{background:#fdf2f8;border-color:#fbcfe8;margin-left:60px;}
+.h-row{display:flex;align-items:center;gap:10px;}
+.h-icon{font-size:20px;flex-shrink:0;}
+.h-name{font-size:14px;font-weight:700;}
+.h-examples{font-size:12px;color:var(--muted);margin-left:auto;font-family:var(--mono);}
+/* FLASHCARDS */
+.flashcard-wrap{margin:20px 0;}
+.flashcard{background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:32px;text-align:center;cursor:pointer;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all 0.2s;position:relative;}
+.flashcard:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(45,107,228,0.1);}
+.fc-front{display:block;}
+.fc-back{display:none;}
+.flashcard.flipped .fc-front{display:none;}
+.flashcard.flipped .fc-back{display:block;}
+.fc-term{font-size:22px;font-weight:800;letter-spacing:-0.3px;}
+.fc-hint{font-size:12px;color:var(--muted);margin-top:8px;}
+.fc-def{font-size:15px;color:#3a4050;line-height:1.6;max-width:500px;}
+.fc-example{font-size:13px;color:var(--accent);margin-top:10px;font-style:italic;}
+.fc-nav{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:14px;}
+.fc-counter{font-size:13px;color:var(--muted);font-family:var(--mono);}
+.btn{padding:9px 18px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;border:none;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--accent);color:white;}
+.btn-primary:hover{background:#1a50c0;}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--border);}
+/* MISCONCEPTIONS */
+.myth-list{margin:20px 0;}
+.myth-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:10px;cursor:pointer;transition:all 0.15s;}
+.myth-item:hover{border-color:var(--red);}
+.myth-header{display:flex;align-items:flex-start;gap:12px;}
+.myth-icon{font-size:20px;flex-shrink:0;}
+.myth-text{font-size:14px;font-weight:600;flex:1;}
+.myth-toggle{font-size:12px;color:var(--muted);flex-shrink:0;}
+.myth-reveal{font-size:13px;color:#3a4050;line-height:1.75;padding:10px 0 0 32px;display:none;}
+.myth-reveal.show{display:block;}
+.myth-reveal strong{color:var(--green);font-weight:700;}
+/* CBRE BOX */
+.cbre-box{background:var(--cbre);border-radius:12px;padding:20px 24px;margin:20px 0;}
+.cbre-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cbre-accent);margin-bottom:8px;}
+.cbre-box h4{font-size:16px;font-weight:700;color:white;margin-bottom:12px;}
+.cbre-box p{font-size:14px;color:#a8d5c2;line-height:1.75;}
+/* QUIZ */
+.quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;}
+.q-text{font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.5;}
+.q-options{display:flex;flex-direction:column;gap:8px;}
+.q-opt{padding:11px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--border);font-size:14px;background:var(--surface2);transition:all 0.15s;text-align:left;font-family:var(--sans);color:var(--text);}
+.q-opt:hover:not(:disabled){border-color:var(--accent);background:#eff6ff;}
+.q-opt.correct{background:#f0fdf4;border-color:var(--green);color:#166534;font-weight:600;}
+.q-opt.wrong{background:#fef2f2;border-color:var(--red);color:#991b1b;}
+.q-opt.reveal{opacity:0.4;}
+.q-feedback{margin-top:10px;font-size:13px;line-height:1.6;padding:10px 14px;border-radius:6px;display:none;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:#f0fdf4;color:#166534;}
+.q-feedback.no{background:#fef2f2;color:#991b1b;}
+.quiz-score{text-align:center;padding:32px;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:none;}
+.score-num{font-size:64px;font-weight:800;font-family:var(--mono);color:var(--accent);}
+.score-msg{font-size:15px;color:var(--muted);margin-top:12px;line-height:1.7;}
+/* GLOSSARY */
+.gloss-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+@media(max-width:560px){.gloss-grid{grid-template-columns:1fr;}}
+.gloss-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.gloss-term{font-size:12px;font-weight:700;font-family:var(--mono);color:var(--accent);margin-bottom:4px;}
+.gloss-def{font-size:13px;color:var(--muted);line-height:1.5;}
+/* NEXT WEEK */
+.next-week{background:linear-gradient(135deg,var(--cbre),var(--cbre-light));border-radius:14px;padding:28px;margin-top:40px;}
+.nw-badge{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--cbre-accent);margin-bottom:10px;}
+.nw-title{font-size:24px;font-weight:800;color:white;margin-bottom:8px;}
+.nw-sub{font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:20px;}
+.nw-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;}
+.nw-day{background:rgba(255,255,255,0.08);border-radius:8px;padding:12px;}
+.nwd-num{font-size:11px;font-weight:700;font-family:var(--mono);color:var(--cbre-accent);margin-bottom:3px;}
+.nwd-title{font-size:12px;font-weight:600;color:white;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="day-pill">DAY 7</span>
+  <span class="topbar-title">Week 1 Review</span>
+  <span class="topbar-sub">Week 1 · Foundations Complete</span>
+</div>
+<nav>
+  <button class="tab active" onclick="show('review')">🗺 Review</button>
+  <button class="tab" onclick="show('flashcards')">🃏 Flashcards</button>
+  <button class="tab" onclick="show('myths')">💥 Myths</button>
+  <button class="tab" onclick="show('quiz')">⚡ Final Quiz</button>
+  <button class="tab" onclick="show('glossary')">📚 Glossary</button>
+</nav>
+
+<!-- REVIEW -->
+<div id="page-review" class="page active">
+  <div class="hero">
+    <div class="hero-badge">Day 7 · Week 1 Complete</div>
+    <h1>You've built your<br><span>AI foundation</span></h1>
+    <p>6 days, 60 key terms, the full picture of what AI is, how it learns, and how to use it. Let's connect the dots.</p>
+  </div>
+
+  <div class="highlight-box green">
+    <span class="hb-icon">🏆</span>
+    <div class="hb-text"><strong>Week 1 complete!</strong> You've covered more AI fundamentals in 6 days than most professionals cover in a year. Today is about consolidating it into one coherent mental model.</div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">The AI Hierarchy — click each level</div><div class="divider-line"></div></div>
+
+  <div class="hierarchy">
+    <div class="h-level l1" onclick="showH(0)">
+      <div class="h-row"><span class="h-icon">🤖</span><span class="h-name">Artificial Intelligence</span><span class="h-examples">Everything</span></div>
+    </div>
+    <div class="h-level l2" onclick="showH(1)">
+      <div class="h-row"><span class="h-icon">📊</span><span class="h-name">Machine Learning</span><span class="h-examples">Learns from data</span></div>
+    </div>
+    <div class="h-level l3" onclick="showH(2)">
+      <div class="h-row"><span class="h-icon">🧠</span><span class="h-name">Deep Learning</span><span class="h-examples">Neural networks</span></div>
+    </div>
+    <div class="h-level l4" onclick="showH(3)">
+      <div class="h-row"><span class="h-icon">💬</span><span class="h-name">Large Language Models</span><span class="h-examples">GPT-4, Claude, Gemini</span></div>
+    </div>
+  </div>
+  <div class="wt-detail" id="h-detail" style="margin-top:-16px;margin-bottom:20px"></div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">The Week 1 Journey — click each day</div><div class="divider-line"></div></div>
+
+  <div class="week-timeline" id="timeline"></div>
+
+  <div class="cbre-box">
+    <div class="cbre-label">Your CBRE AI Vocabulary</div>
+    <h4>What you can now say in any meeting</h4>
+    <p>
+      "That's a <strong style="color:var(--cbre-accent)">regression</strong> problem — we're predicting a number from features, so we'd need historical transaction data as training data, and we'd evaluate it with MAE."<br><br>
+      "Before we build anything, what does our training data look like? Is it labelled? Could there be <strong style="color:var(--cbre-accent)">representation bias</strong> toward certain markets?"<br><br>
+      "We should use <strong style="color:var(--cbre-accent)">recall</strong> as our primary metric here — missing a high-risk tenant is far costlier than a false alarm."<br><br>
+      "The model has 98% accuracy on training data but 61% on real leases — classic <strong style="color:var(--cbre-accent)">overfitting</strong>. We need to regularise and re-evaluate on a proper holdout set."
+    </p>
+  </div>
+
+  <div class="next-week">
+    <div class="nw-badge">Up next — Week 2</div>
+    <div class="nw-title">How AI Actually Works</div>
+    <div class="nw-sub">Technical intuition — tokens, transformers, LLMs, RAG, and agents</div>
+    <div class="nw-days">
+      <div class="nw-day"><div class="nwd-num">Day 8</div><div class="nwd-title">Tokenisation & Embeddings</div></div>
+      <div class="nw-day"><div class="nwd-num">Day 9</div><div class="nwd-title">Transformers & Attention</div></div>
+      <div class="nw-day"><div class="nwd-num">Day 10</div><div class="nwd-title">Large Language Models</div></div>
+      <div class="nw-day"><div class="nwd-num">Day 11</div><div class="nwd-title">Inference & Deployment</div></div>
+      <div class="nw-day"><div class="nwd-num">Day 12</div><div class="nwd-title">Multimodal AI</div></div>
+      <div class="nw-day"><div class="nwd-num">Day 13</div><div class="nwd-title">RAG</div></div>
+      <div class="nw-day"><div class="nwd-num">Day 14</div><div class="nwd-title">Agentic AI</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="page-flashcards" class="page">
+  <div class="hero">
+    <div class="hero-badge">Flashcards</div>
+    <h1>Your 30<br><span style="color:var(--accent)">key terms</span></h1>
+    <p>Click a card to flip it and see the definition + CBRE example. Go through all 30 before the Week 2.</p>
+  </div>
+
+  <div class="flashcard-wrap">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="fc-front">
+        <div class="fc-term" id="fc-term"></div>
+        <div class="fc-hint">Click to reveal definition</div>
+      </div>
+      <div class="fc-back">
+        <div class="fc-def" id="fc-def"></div>
+        <div class="fc-example" id="fc-example"></div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button class="btn btn-ghost" onclick="prevCard()">← Prev</button>
+      <span class="fc-counter" id="fc-counter">1 / 30</span>
+      <button class="btn btn-ghost" onclick="nextCard()">Next →</button>
+    </div>
+  </div>
+
+  <div class="highlight-box blue" style="margin-top:24px">
+    <span class="hb-icon">💡</span>
+    <div class="hb-text"><strong>Study tip:</strong> If you can explain a term to a non-technical colleague without looking at the card, you own it. If you can't, read the definition once more and try again tomorrow.</div>
+  </div>
+</div>
+
+<!-- MYTHS -->
+<div id="page-myths" class="page">
+  <div class="hero">
+    <div class="hero-badge">Myth Busting</div>
+    <h1>Stop saying<br><span style="color:var(--red)">these things</span></h1>
+    <p>The most common AI misconceptions in the workplace. Click each to see the reality.</p>
+  </div>
+
+  <div class="myth-list" id="myth-list"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <div class="hero-badge">Week 1 Final Quiz</div>
+    <h1>The big<br><span style="color:var(--accent)">Week 1 test</span></h1>
+    <p>10 questions across all 6 days. This is your Week 1 sign-off.</p>
+  </div>
+  <div id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <div class="score-num" id="score-num"></div>
+    <div style="font-size:14px;color:var(--muted);margin-top:4px">out of 10</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="btn btn-ghost" style="margin-top:20px" onclick="resetQuiz()">↺ Try again</button>
+  </div>
+</div>
+
+<!-- GLOSSARY -->
+<div id="page-glossary" class="page">
+  <div class="hero">
+    <div class="hero-badge">Master Glossary</div>
+    <h1>Week 1<br><span style="color:var(--accent)">All 30 Terms</span></h1>
+    <p>Your complete Week 1 vocabulary. Every term you need for any AI conversation.</p>
+  </div>
+  <div class="gloss-grid" id="gloss-grid"></div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// HIERARCHY
+const hData = [
+  { title:'Artificial Intelligence', text:'The broadest term. Any technique that makes a machine appear intelligent — from a rule-based chess algorithm to a neural network generating images. Most of what people call "AI" today is specifically Machine Learning. <br><br><strong>CBRE angle:</strong> When a colleague says "let\'s use AI for this", the useful question is: "Which type of AI? What data would it need? What would it output?"' },
+  { title:'Machine Learning', text:'A subset of AI where systems learn from data rather than explicit rules. Show it enough examples and it figures out the pattern. <br><br><strong>CBRE examples:</strong> A model trained on 10 years of lease renewals learns which factors predict renewal. A valuation model trained on transactions learns what drives price.' },
+  { title:'Deep Learning', text:'ML using neural networks with many layers — hence "deep." Revolutionised image recognition, speech, and language from ~2012. The engine behind every modern AI product. <br><br><strong>CBRE examples:</strong> Property image classification, lease document reading, market sentiment analysis.' },
+  { title:'Large Language Models', text:'Deep learning trained on enormous amounts of text to predict the next token. GPT-4, Claude, Gemini — all LLMs. The "large" refers to the number of parameters. What\'s powering this course! <br><br><strong>CBRE examples:</strong> Lease abstraction, report drafting, client Q&A, market commentary generation.' },
+];
+function showH(i){
+  const det = document.getElementById('h-detail');
+  det.innerHTML = `<strong style="color:var(--accent)">${hData[i].title}</strong><br><br>${hData[i].text}`;
+  det.classList.add('show');
+}
+
+// TIMELINE
+const days = [
+  { day:'Day 1', title:'What is AI?', summary:'AI = pattern matching at scale. Not thinking, not understanding — pattern matching.', detail:'Key insight: AI ⊃ ML ⊃ Deep Learning ⊃ LLMs. Every LLM is AI, but not every AI is an LLM. AGI doesn\'t exist. Hallucination is structural. CBRE takeaway: "Can we use AI for this?" → "What pattern in what data would it learn?"' },
+  { day:'Day 2', title:'Data — the fuel', summary:'Better data beats a better algorithm. Quality, diversity, recency all matter.', detail:'Key insight: Three types of bias — historical, representation, measurement. Training data defines the model\'s ceiling. CBRE takeaway: CBRE\'s proprietary transaction data is a genuine competitive AI advantage.' },
+  { day:'Day 3', title:'How ML works', summary:'Predict → measure loss → adjust weights → repeat. Millions of times.', detail:'Key insight: Supervised, unsupervised, and reinforcement learning each suit different problems. Overfitting = memorising not learning. CBRE takeaway: Supervised for known outcomes, unsupervised for discovery, RL for optimisation.' },
+  { day:'Day 4', title:'Neural networks', summary:'Layers of neurons. Weights encode learned patterns. Depth = abstraction.', detail:'Key insight: A neural network is a mathematical function that learns which inputs matter and by how much. GPT-4 has ~1 trillion parameters. CBRE takeaway: The same architecture powers property valuation, lease abstraction, and client insights.' },
+  { day:'Day 5', title:'Evaluation', summary:'Split data. Pick the right metric. Never test on training data.', detail:'Key insight: Accuracy is misleading with imbalanced data. Precision vs Recall trade-off. Confusion matrices show the full picture. CBRE takeaway: For lease default risk — optimise Recall. For lead scoring — optimise Precision.' },
+  { day:'Day 6', title:'Model types', summary:'Output type determines model type. Number → regression. Category → classification.', detail:'Key insight: Regression, classification, clustering, time series, generative, recommendation — each solves a different problem type. CBRE takeaway: Match the model to the output, not to what sounds impressive.' },
+];
+
+const timeline = document.getElementById('timeline');
+days.forEach((d,i) => {
+  const item = document.createElement('div');
+  item.className = 'wt-item';
+  item.innerHTML = `
+    <div class="wt-left">
+      <div class="wt-circle">${['🌱','📊','🔁','🧠','📈','🏗'][i]}</div>
+      <div class="wt-line"></div>
+    </div>
+    <div class="wt-content">
+      <div class="wt-day">${d.day}</div>
+      <div class="wt-title">${d.title}</div>
+      <div class="wt-summary">${d.summary}</div>
+      <div class="wt-detail" id="tl${i}">${d.detail}</div>
+    </div>`;
+  item.onclick = () => {
+    const det = document.getElementById('tl'+i);
+    const isOpen = det.classList.contains('show');
+    document.querySelectorAll('.wt-detail').forEach(d=>d.classList.remove('show'));
+    document.querySelectorAll('.wt-item').forEach(i=>i.classList.remove('selected'));
+    if(!isOpen){ det.classList.add('show'); item.classList.add('selected'); }
+  };
+  timeline.appendChild(item);
+});
+
+// FLASHCARDS
+const cards = [
+  {term:'Artificial Intelligence',def:'Software that learns patterns from data to perform tasks that previously required human intelligence.',example:'CBRE: Any AI system used for property analysis, lease reading, or client insights.'},
+  {term:'Machine Learning',def:'A subset of AI where systems learn from data rather than following explicitly programmed rules.',example:'CBRE: A valuation model trained on 10 years of transaction data.'},
+  {term:'Deep Learning',def:'ML using multi-layered neural networks. Powers image recognition, speech, translation, and LLMs.',example:'CBRE: The engine behind lease abstraction and property image classification.'},
+  {term:'LLM',def:'Large Language Model. Trained on vast text data to understand and generate human language.',example:'CBRE: Claude reads lease PDFs. GPT-4 drafts market reports.'},
+  {term:'Hallucination',def:'When an LLM confidently generates plausible-sounding but factually incorrect information.',example:'CBRE risk: An AI that invents lease clauses. Always verify outputs on critical documents.'},
+  {term:'Training Data',def:'The dataset a model learns from. Its quality and diversity define the model\'s ceiling.',example:'CBRE advantage: Decades of proprietary transaction data is a genuine AI asset.'},
+  {term:'Data Bias',def:'Systematic errors in training data that the model learns and perpetuates at scale.',example:'CBRE risk: A valuation model trained only on London data will be biased toward London patterns.'},
+  {term:'Supervised Learning',def:'ML using labelled examples. The model learns to map inputs to correct outputs.',example:'CBRE: Predicting lease renewal (yes/no) from historical renewal outcomes.'},
+  {term:'Unsupervised Learning',def:'ML without labels. The algorithm discovers hidden patterns and groupings.',example:'CBRE: Discovering natural client segments from behaviour data.'},
+  {term:'Overfitting',def:'When a model memorises training data instead of learning generalisable patterns.',example:'98% accuracy in training, 61% on real leases = classic overfitting.'},
+  {term:'Loss Function',def:'Measures how wrong the model\'s prediction is. Training minimises this number.',example:'A valuation model\'s loss = difference between predicted and actual sale price.'},
+  {term:'Gradient Descent',def:'The algorithm that adjusts model weights in the direction that reduces loss.',example:'How a neural network gets incrementally better at predicting property prices.'},
+  {term:'Neuron',def:'The basic computing unit. Takes inputs, applies weights, passes an output.',example:'A single decision point in a lease abstraction model.'},
+  {term:'Weight',def:'A learnable number that determines how much influence an input has. Training = finding optimal weights.',example:'How much "location" influences a property\'s predicted price.'},
+  {term:'Activation Function',def:'Decides if and how strongly a neuron fires. Enables non-linear pattern learning.',example:'ReLU is used in most modern property AI models.'},
+  {term:'Accuracy',def:'% of all predictions that were correct. Misleading with imbalanced classes.',example:'A model always predicting "no default" gets 95% accuracy — but catches zero defaults.'},
+  {term:'Precision',def:'Of all predicted positives, how many were actually positive? Minimises false alarms.',example:'For lead scoring: high precision = brokers only follow up quality leads.'},
+  {term:'Recall',def:'Of all actual positives, how many did the model catch? Minimises missed cases.',example:'For lease default risk: high recall = catch every at-risk tenant.'},
+  {term:'F1 Score',def:'Harmonic mean of precision and recall. Best when both types of error matter equally.',example:'For market report classification where missing and overcounting both cost equally.'},
+  {term:'Confusion Matrix',def:'A table showing TP, FP, FN, TN — the complete picture of model performance.',example:'Used to audit a lease renewal predictor\'s error patterns.'},
+  {term:'Regression',def:'Predicts a continuous number from features.',example:'CBRE: Predicting property sale price from size, location, age, sector.'},
+  {term:'Classification',def:'Assigns input to a category. Binary (yes/no) or multi-class (A/B/C).',example:'CBRE: Classifying a property listing as Office/Retail/Industrial.'},
+  {term:'Clustering',def:'Groups similar data without predefined labels. Discovers natural structure.',example:'CBRE: Discovering natural client segments from CRM behaviour data.'},
+  {term:'Time Series',def:'Forecasts future values from sequential historical data.',example:'CBRE: Forecasting prime office rents in Singapore for next 4 quarters.'},
+  {term:'Recommendation Model',def:'Ranks items by predicted relevance to a specific user.',example:'CBRE: Suggesting properties to a client based on their search history.'},
+  {term:'Validation Set',def:'Used during training to tune the model. Separate from test set.',example:'Prevents overfitting to training data before final evaluation.'},
+  {term:'Test Set',def:'Held completely separate. The honest measure of real-world performance.',example:'The only data that tells you how the model will perform on live leases.'},
+  {term:'Parameters',def:'Learnable values (weights + biases) inside a neural network.',example:'GPT-4 ≈ 1 trillion parameters. CBRE valuation model ≈ millions.'},
+  {term:'AGI',def:'Artificial General Intelligence. AI that matches human capability across all domains. Does not exist yet.',example:'ChatGPT is not AGI. Neither is Claude. We are in narrow AI territory.'},
+  {term:'Transfer Learning',def:'Reusing a pre-trained model on a new task. Saves training time and data.',example:'Fine-tuning a general LLM on CBRE\'s lease documents to improve abstraction accuracy.'},
+];
+
+let cardIdx = 0;
+function renderCard(){
+  const c = cards[cardIdx];
+  document.getElementById('fc-term').textContent = c.term;
+  document.getElementById('fc-def').textContent = c.def;
+  document.getElementById('fc-example').textContent = '🏢 ' + c.example;
+  document.getElementById('fc-counter').textContent = (cardIdx+1) + ' / ' + cards.length;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+function flipCard(){ document.getElementById('flashcard').classList.toggle('flipped'); }
+function nextCard(){ cardIdx = (cardIdx+1)%cards.length; renderCard(); }
+function prevCard(){ cardIdx = (cardIdx-1+cards.length)%cards.length; renderCard(); }
+renderCard();
+
+// MYTHS
+const myths = [
+  {myth:'"AI understands what we\'re saying"',icon:'🧠',reality:'<strong>Reality:</strong> AI does not understand anything. It predicts the most statistically likely next token based on training data. There is no comprehension, intent, or meaning — just extraordinarily sophisticated pattern matching. This is why it can write a convincing but factually wrong analysis.'},
+  {myth:'"Our AI model is 95% accurate — it\'s production ready"',icon:'📊',reality:'<strong>Reality:</strong> Accuracy alone tells you very little. A lease default model with 95% accuracy might catch 0% of actual defaults if most tenants don\'t default. Always ask: accuracy on what? Using which metric? On what test set? Against what baseline?'},
+  {myth:'"We just need more data and the AI will get better"',icon:'📦',reality:'<strong>Reality:</strong> More data helps, but only if it\'s the right data. Biased, mislabelled, or irrelevant data makes models worse, not better. Data quality always beats data volume.'},
+  {myth:'"AI made this decision — we can\'t be held responsible"',icon:'⚖️',reality:'<strong>Reality:</strong> "The algorithm decided" is not a defence legally, ethically, or reputationally. Organisations are fully accountable for decisions made by their AI systems. AI encodes human choices at scale.'},
+  {myth:'"This AI tool works everywhere — we can deploy it across all markets"',icon:'🌍',reality:'<strong>Reality:</strong> Distribution shift. A valuation model trained on London data will perform poorly in Singapore. A lease classifier trained on US documents will struggle with UK lease structures. Always test in your specific deployment context.'},
+  {myth:'"ChatGPT gave us this answer so it must be correct"',icon:'💬',reality:'<strong>Reality:</strong> LLMs hallucinate — they produce confident, fluent, wrong answers. For any AI output that matters (legal, financial, client-facing), verify against primary sources. The fluency of the answer tells you nothing about its accuracy.'},
+];
+const mythList = document.getElementById('myth-list');
+myths.forEach((m,i) => {
+  const item = document.createElement('div');
+  item.className = 'myth-item';
+  item.innerHTML = `
+    <div class="myth-header" onclick="toggleMyth(${i})">
+      <span class="myth-icon">${m.icon}</span>
+      <span class="myth-text">"${m.myth}"</span>
+      <span class="myth-toggle" id="mt${i}">Reveal ↓</span>
+    </div>
+    <div class="myth-reveal" id="mr${i}">${m.reality}</div>`;
+  mythList.appendChild(item);
+});
+function toggleMyth(i){
+  const r=document.getElementById('mr'+i),t=document.getElementById('mt'+i);
+  const open=r.classList.contains('show');
+  r.classList.toggle('show');
+  t.textContent=open?'Reveal ↓':'Close ↑';
+}
+
+// QUIZ
+const questions = [
+  {q:"Complete this sentence: 'All LLMs are ___, but not all ___ are LLMs.'",opts:["Neural Networks","AI","Machine Learning models","Deep Learning models"],correct:1,feedback:"All LLMs are AI — they sit at the most specific end of the hierarchy. But AI is much broader and includes rule-based systems, traditional ML models, and many other approaches that have nothing to do with language."},
+  {q:"CBRE trains a lease classification model on 10 years of London office leases. It's deployed in Singapore and performs poorly. What is the most likely cause?",opts:["The model has too many parameters","Distribution shift — Singapore lease structures differ from London training data","The test set was contaminated","The model needs more layers"],correct:1,feedback:"Distribution shift. The patterns in Singapore leases (local law, market norms, clause structures) differ from what the model was trained on. Always test a model in its actual deployment context before going live."},
+  {q:"A CBRE data scientist says 'our model is overfitting'. What does this mean in practice?",opts:["The model is using too much memory","The model learned training data patterns so well it can't generalise to new leases","The model is too slow for production","The model needs more training data"],correct:1,feedback:"Overfitting = memorised rather than learned. It shows as high training accuracy (e.g. 98%) but poor performance on new, unseen data (e.g. 62%). The fix: regularisation, more diverse data, or simpler model architecture."},
+  {q:"CBRE wants to predict which markets will see the highest rent growth over the next 8 quarters. Which model type?",opts:["Classification — predict growth category","Clustering — group markets by characteristics","Time Series — forecast sequential future values","Recommendation — rank markets by attractiveness"],correct:2,feedback:"Time Series. Rent growth is a sequential value that depends on historical trends, cycles, and seasonality. Time series models capture these temporal dependencies that standard regression would miss."},
+  {q:"What is the key difference between Precision and Recall?",opts:["Precision measures training accuracy, Recall measures test accuracy","Precision minimises false alarms; Recall minimises missed real cases","Precision is for regression, Recall is for classification","They measure the same thing from different angles"],correct:1,feedback:"Precision = of what I flagged, how many were real? (minimises false alarms). Recall = of all real cases, how many did I catch? (minimises misses). For lease default risk, you'd prioritise Recall — missing a real defaulter is more costly than a false alarm."},
+  {q:"An LLM produces a beautifully written 3-paragraph analysis of a CBRE property — but several facts are wrong. What AI concept explains this?",opts:["Overfitting","Underfitting","Hallucination — LLMs generate plausible text regardless of factual accuracy","Distribution shift"],correct:2,feedback:"Hallucination. LLMs predict the most statistically likely next token based on training data — they don't look up facts or reason about truth. The text can be fluent, confident, and completely wrong. For client-facing AI outputs, always verify."},
+  {q:"Which ML type would you use to discover natural groupings in CBRE's client base — without defining the groups in advance?",opts:["Supervised Classification","Unsupervised Clustering","Regression","Reinforcement Learning"],correct:1,feedback:"Unsupervised Clustering. When you don't know the groups in advance and want the data to reveal its own structure, clustering is the answer. It might surface a 'high-value dormant' segment you didn't know existed."},
+  {q:"A CBRE valuation model has been trained and achieves £32,000 MAE on the test set. What does this tell you?",opts:["The model is correct 32% of the time","On average, the model's predictions are £32,000 away from the actual sale price","The model has 32,000 parameters","The model uses 32,000 training examples"],correct:1,feedback:"MAE (Mean Absolute Error) = the average absolute difference between predictions and reality. £32,000 MAE means on average, the model is £32,000 off. Whether that's good depends on the typical property value — for a £50M portfolio, it's excellent. For a £100,000 property, it's not."},
+  {q:"What is the purpose of the test set in machine learning?",opts:["To provide extra training data","To tune hyperparameters during training","To give an honest estimate of real-world performance — seen only once at the very end","To validate the model's architecture"],correct:2,feedback:"The test set is the final exam — used once, at the very end, to get an honest estimate of how the model will perform on data it has never seen. Using it during development inflates performance estimates and defeats its purpose."},
+  {q:"CBRE's AI team says 'we used transfer learning for the lease abstraction model.' What does this mean?",opts:["They transferred the model to a cloud server","They trained from scratch on lease documents","They started with a pre-trained LLM and fine-tuned it on CBRE lease data","They transferred the model from one team to another"],correct:2,feedback:"Transfer learning = reusing a model trained on a large general dataset (e.g. Claude trained on internet text) and fine-tuning it on a specific domain (CBRE leases). This saves enormous training time and data — you leverage patterns already learned from billions of text examples."},
+];
+
+let answers={};
+function buildQuiz(){
+  const c=document.getElementById('quiz-container');
+  c.innerHTML='';answers={};
+  document.getElementById('quiz-score').style.display='none';
+  questions.forEach((q,qi)=>{
+    const div=document.createElement('div');
+    div.className='quiz-q';
+    div.innerHTML=`<div class="q-text">Q${qi+1}. ${q.q}</div><div class="q-options">${q.opts.map((o,oi)=>`<button class="q-opt" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join('')}</div><div class="q-feedback" id="qf${qi}"></div>`;
+    c.appendChild(div);
+  });
+}
+function answer(qi,oi){
+  if(answers[qi]!==undefined)return;
+  answers[qi]=oi;
+  const q=questions[qi],ok=oi===q.correct;
+  q.opts.forEach((_,i)=>{
+    const b=document.getElementById(`q${qi}o${i}`);
+    b.disabled=true;
+    if(i===q.correct)b.classList.add('correct');
+    else if(i===oi&&!ok)b.classList.add('wrong');
+    else b.classList.add('reveal');
+  });
+  const fb=document.getElementById('qf'+qi);
+  fb.textContent=(ok?'✓ ':'✗ ')+q.feedback;
+  fb.className='q-feedback show '+(ok?'ok':'no');
+  if(Object.keys(answers).length===questions.length)setTimeout(showScore,600);
+}
+function showScore(){
+  const score=questions.filter((q,i)=>answers[i]===q.correct).length;
+  const msgs={
+    10:'Perfect 10/10! Week 1 is completely yours. You have a stronger AI foundation than most professionals in the industry. Week 2 starts now! 🚀',
+    9:'9/10 — outstanding. Review the one you missed and you\'re ready for Week 2.',
+    8:'8/10 — strong result. Review the two you missed before moving to Week 2.',
+    7:'7/10 — solid. Revisit the days covering the topics you struggled with.',
+    6:'6/10 — you\'re getting there. Spend another day reviewing before Week 2.',
+  };
+  document.getElementById('score-num').textContent=score;
+  document.getElementById('score-msg').textContent=msgs[score]||'Review the Learn and Flashcard tabs — the concepts need another pass before Week 2.';
+  document.getElementById('quiz-score').style.display='block';
+  document.getElementById('quiz-score').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetQuiz(){buildQuiz();}
+
+const glossary=[
+  {term:"AI",def:"Software that learns patterns from data to perform tasks requiring human intelligence."},
+  {term:"Machine Learning",def:"AI that learns from data rather than following explicit rules."},
+  {term:"Deep Learning",def:"ML using multi-layered neural networks. Powers modern AI products."},
+  {term:"LLM",def:"Large Language Model. Trained on vast text to understand and generate language."},
+  {term:"Hallucination",def:"When an LLM confidently generates plausible but factually incorrect content."},
+  {term:"Training Data",def:"The dataset a model learns from. Quality defines the model's ceiling."},
+  {term:"Supervised Learning",def:"ML from labelled examples. Input → correct output."},
+  {term:"Unsupervised Learning",def:"ML without labels. Discovers natural structure in data."},
+  {term:"Overfitting",def:"Memorising training data instead of learning generalisable patterns."},
+  {term:"Loss Function",def:"Measures prediction error. Training minimises this number."},
+  {term:"Neural Network",def:"Layers of connected neurons. Each layer learns increasingly abstract features."},
+  {term:"Weight",def:"A learnable number encoding how much an input influences the output."},
+  {term:"Activation Function",def:"Decides if/how a neuron fires. Enables non-linear learning."},
+  {term:"Accuracy",def:"% of correct predictions. Misleading with imbalanced classes."},
+  {term:"Precision",def:"Of flagged positives, how many were real? Minimises false alarms."},
+  {term:"Recall",def:"Of all actual positives, how many caught? Minimises missed cases."},
+  {term:"F1 Score",def:"Harmonic mean of precision and recall."},
+  {term:"Confusion Matrix",def:"Table of TP, FP, FN, TN — full performance picture."},
+  {term:"Regression",def:"Predicts a continuous number (price, score, forecast)."},
+  {term:"Classification",def:"Assigns input to a category. Binary or multi-class."},
+  {term:"Clustering",def:"Groups data without predefined labels. Discovery tool."},
+  {term:"Time Series",def:"Forecasts future sequential values from historical data."},
+  {term:"Recommendation",def:"Ranks items by predicted relevance to a user."},
+  {term:"Validation Set",def:"Used during training to tune model. Separate from test set."},
+  {term:"Test Set",def:"Held separate. The honest measure of real-world performance."},
+  {term:"Bias",def:"Systematic errors in data that the model learns and amplifies."},
+  {term:"Distribution Shift",def:"When deployment data differs from training data. Causes performance drops."},
+  {term:"Parameters",def:"Learnable values inside a model. GPT-4 ≈ 1 trillion."},
+  {term:"AGI",def:"Artificial General Intelligence. Hypothetical. Does not exist yet."},
+  {term:"Transfer Learning",def:"Reusing a pre-trained model on a new task. Saves time and data."},
+];
+const gg=document.getElementById('gloss-grid');
+glossary.forEach(g=>{
+  const d=document.createElement('div');
+  d.className='gloss-item';
+  d.innerHTML=`<div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div>`;
+  gg.appendChild(d);
+});
+
+buildQuiz();
+</script>
+</body>
+</html>

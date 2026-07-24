@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 5 · Model Training & Evaluation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {
+  --bg:#f6f8fa;--surface:#fff;--surface2:#eef1f5;--border:#dde2ea;
+  --text:#181c24;--muted:#6b7588;--accent:#2d6be4;--green:#1a8a52;
+  --amber:#c47d0a;--red:#c0392b;--purple:#6b3fa0;
+  --cbre:#003f2d;--cbre-light:#006a4e;--cbre-accent:#17e88f;
+  --sans:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+.topbar{background:var(--cbre);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.day-pill{background:var(--cbre-accent);color:var(--cbre);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--mono);}
+.topbar-title{font-size:15px;font-weight:700;color:white;}
+.topbar-sub{font-size:12px;color:rgba(255,255,255,0.5);margin-left:auto;}
+nav{display:flex;background:var(--surface);border-bottom:2px solid var(--border);padding:0 24px;overflow-x:auto;}
+.tab{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);border:none;background:transparent;font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.page{display:none;max-width:900px;margin:0 auto;padding:32px 24px 80px;}
+.page.active{display:block;}
+.hero{padding:32px 0 28px;}
+.hero-badge{display:inline-block;background:rgba(45,107,228,0.1);border:1px solid rgba(45,107,228,0.3);color:var(--accent);font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.hero h1 span{color:var(--accent);}
+.hero p{font-size:15px;color:var(--muted);margin-top:10px;max-width:520px;line-height:1.6;}
+.divider{display:flex;align-items:center;gap:12px;margin:28px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-text{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.highlight-box{border-radius:12px;padding:16px 20px;margin:14px 0;display:flex;align-items:flex-start;gap:14px;}
+.highlight-box.blue{background:#eff6ff;border:1px solid #bfdbfe;}
+.highlight-box.green{background:#f0fdf4;border:1px solid #bbf7d0;}
+.highlight-box.amber{background:#fffbeb;border:1px solid #fde68a;}
+.highlight-box.red{background:#fef2f2;border:1px solid #fecaca;}
+.hb-icon{font-size:22px;flex-shrink:0;margin-top:2px;}
+.hb-text{font-size:14px;color:#3a4050;line-height:1.7;}
+.hb-text strong{color:var(--text);font-weight:700;}
+/* SPLIT CARDS */
+.split-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:20px 0;}
+@media(max-width:600px){.split-grid{grid-template-columns:1fr;}}
+.split-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;}
+.split-card .sc-pct{font-size:36px;font-weight:800;font-family:var(--mono);margin-bottom:6px;}
+.split-card h4{font-size:13px;font-weight:700;margin-bottom:4px;}
+.split-card p{font-size:12px;color:var(--muted);line-height:1.5;}
+/* METRIC CARDS */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;}
+@media(max-width:560px){.metric-grid{grid-template-columns:1fr;}}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all 0.2s;}
+.metric-card:hover,.metric-card.selected{border-color:var(--accent);background:#eff6ff;}
+.metric-card h4{font-size:14px;font-weight:700;margin-bottom:4px;}
+.metric-card .mc-formula{font-size:12px;font-family:var(--mono);color:var(--accent);margin-bottom:6px;}
+.metric-card p{font-size:12px;color:var(--muted);line-height:1.5;}
+.metric-detail{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:8px;font-size:14px;color:#3a4050;line-height:1.75;display:none;}
+.metric-detail.show{display:block;}
+/* CONFUSION MATRIX */
+.cm-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin:20px 0;}
+.cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:380px;margin:16px auto;}
+.cm-cell{border-radius:10px;padding:16px;text-align:center;}
+.cm-cell .cc-val{font-size:28px;font-weight:800;font-family:var(--mono);}
+.cm-cell .cc-label{font-size:11px;color:var(--muted);margin-top:4px;}
+.cm-cell.tp{background:#f0fdf4;border:2px solid var(--green);}
+.cm-cell.tn{background:#f0fdf4;border:2px solid var(--green);}
+.cm-cell.fp{background:#fef2f2;border:2px solid var(--red);}
+.cm-cell.fn{background:#fffbeb;border:2px solid var(--amber);}
+.cm-cell.tp .cc-val{color:var(--green);}
+.cm-cell.tn .cc-val{color:var(--green);}
+.cm-cell.fp .cc-val{color:var(--red);}
+.cm-cell.fn .cc-val{color:var(--amber);}
+/* LIVE EVAL */
+.eval-demo{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin:20px 0;}
+.eval-demo h4{font-size:15px;font-weight:700;margin-bottom:4px;}
+.eval-demo .ed-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.slider-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.slider-label{font-size:13px;font-weight:600;min-width:180px;}
+.eval-slider{flex:1;min-width:100px;accent-color:var(--accent);}
+.slider-val{font-family:var(--mono);font-size:13px;color:var(--accent);min-width:40px;text-align:right;}
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+@media(max-width:560px){.metrics-row{grid-template-columns:1fr 1fr;}}
+.metric-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+.mb-val{font-size:26px;font-weight:800;font-family:var(--mono);transition:color 0.3s;}
+.mb-label{font-size:11px;color:var(--muted);margin-top:3px;}
+/* CBRE BOX */
+.cbre-box{background:var(--cbre);border-radius:12px;padding:20px 24px;margin:20px 0;}
+.cbre-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cbre-accent);margin-bottom:8px;}
+.cbre-box h4{font-size:16px;font-weight:700;color:white;margin-bottom:8px;}
+.cbre-example-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+@media(max-width:560px){.cbre-example-grid{grid-template-columns:1fr;}}
+.cbre-example{background:rgba(255,255,255,0.07);border-radius:8px;padding:12px;}
+.ce-icon{font-size:20px;margin-bottom:4px;display:block;}
+.ce-title{font-size:12px;font-weight:700;color:var(--cbre-accent);margin-bottom:3px;}
+.ce-desc{font-size:12px;color:#a8d5c2;line-height:1.5;}
+/* QUIZ */
+.quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;}
+.q-text{font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.5;}
+.q-options{display:flex;flex-direction:column;gap:8px;}
+.q-opt{padding:11px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--border);font-size:14px;background:var(--surface2);transition:all 0.15s;text-align:left;font-family:var(--sans);color:var(--text);}
+.q-opt:hover:not(:disabled){border-color:var(--accent);background:#eff6ff;}
+.q-opt.correct{background:#f0fdf4;border-color:var(--green);color:#166534;font-weight:600;}
+.q-opt.wrong{background:#fef2f2;border-color:var(--red);color:#991b1b;}
+.q-opt.reveal{opacity:0.4;}
+.q-feedback{margin-top:10px;font-size:13px;line-height:1.6;padding:10px 14px;border-radius:6px;display:none;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:#f0fdf4;color:#166534;}
+.q-feedback.no{background:#fef2f2;color:#991b1b;}
+.quiz-score{text-align:center;padding:32px;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:none;}
+.score-num{font-size:64px;font-weight:800;font-family:var(--mono);color:var(--accent);}
+.score-msg{font-size:15px;color:var(--muted);margin-top:12px;line-height:1.7;}
+/* GLOSS */
+.gloss-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+@media(max-width:560px){.gloss-grid{grid-template-columns:1fr;}}
+.gloss-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.gloss-term{font-size:12px;font-weight:700;font-family:var(--mono);color:var(--accent);margin-bottom:4px;}
+.gloss-def{font-size:13px;color:var(--muted);line-height:1.5;}
+.btn{padding:9px 18px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;border:none;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--accent);color:white;}
+.btn-primary:hover{background:#1a50c0;}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--border);}
+.next-day{background:var(--cbre);border-radius:12px;padding:22px 24px;display:flex;align-items:center;gap:20px;margin-top:40px;flex-wrap:wrap;}
+.nd-left{flex:1;min-width:200px;}
+.nd-label{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:5px;}
+.nd-title{font-size:18px;font-weight:700;color:white;}
+.nd-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-top:3px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="day-pill">DAY 5</span>
+  <span class="topbar-title">Model Training & Evaluation</span>
+  <span class="topbar-sub">Week 1 · Foundations</span>
+</div>
+<nav>
+  <button class="tab active" onclick="show('learn')">📖 Learn</button>
+  <button class="tab" onclick="show('interactive')">🔬 Interactive</button>
+  <button class="tab" onclick="show('quiz')">⚡ Quiz</button>
+  <button class="tab" onclick="show('glossary')">📚 Glossary</button>
+</nav>
+
+<!-- LEARN -->
+<div id="page-learn" class="page active">
+  <div class="hero">
+    <div class="hero-badge">Day 5 · Evaluation</div>
+    <h1>How do you know<br>if AI is <span>actually good?</span></h1>
+    <p>Building a model is only half the job. Knowing whether it works — and where it fails — is what separates good AI from dangerous AI.</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">Step 1 — Split your data</div><div class="divider-line"></div></div>
+
+  <div class="highlight-box blue">
+    <span class="hb-icon">✂️</span>
+    <div class="hb-text"><strong>Never test on what you trained on.</strong> That's like marking your own homework. You split your dataset into three separate buckets before training begins.</div>
+  </div>
+
+  <div class="split-grid">
+    <div class="split-card">
+      <div class="sc-pct" style="color:var(--accent)">70%</div>
+      <h4>Training Set</h4>
+      <p>The model learns from this. Never used for evaluation.</p>
+    </div>
+    <div class="split-card">
+      <div class="sc-pct" style="color:var(--amber)">15%</div>
+      <h4>Validation Set</h4>
+      <p>Used to tune the model during training. Catches overfitting early.</p>
+    </div>
+    <div class="split-card">
+      <div class="sc-pct" style="color:var(--green)">15%</div>
+      <h4>Test Set</h4>
+      <p>Locked away until the very end. The true measure of real-world performance.</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">Step 2 — Pick the right metric</div><div class="divider-line"></div></div>
+
+  <div class="highlight-box amber">
+    <span class="hb-icon">⚠️</span>
+    <div class="hb-text"><strong>Accuracy is misleading.</strong> If 95% of properties in your dataset are "not at risk of default", a model that always says "not at risk" gets 95% accuracy — and is completely useless. The right metric depends on what mistakes cost you most.</div>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric-card" onclick="showMetric('accuracy',this)">
+      <h4>Accuracy</h4>
+      <div class="mc-formula">correct / total</div>
+      <p>% of all predictions that were right. Misleading with imbalanced data.</p>
+    </div>
+    <div class="metric-card" onclick="showMetric('precision',this)">
+      <h4>Precision</h4>
+      <div class="mc-formula">TP / (TP + FP)</div>
+      <p>Of the things flagged positive, how many actually were? Minimises false alarms.</p>
+    </div>
+    <div class="metric-card" onclick="showMetric('recall',this)">
+      <h4>Recall</h4>
+      <div class="mc-formula">TP / (TP + FN)</div>
+      <p>Of all actual positives, how many did we catch? Minimises missed cases.</p>
+    </div>
+    <div class="metric-card" onclick="showMetric('f1',this)">
+      <h4>F1 Score</h4>
+      <div class="mc-formula">2 × P × R / (P + R)</div>
+      <p>Balance of precision and recall. Best when both mistakes matter equally.</p>
+    </div>
+  </div>
+  <div class="metric-detail" id="metric-detail"></div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">The Confusion Matrix</div><div class="divider-line"></div></div>
+
+  <div class="cm-wrap">
+    <p style="font-size:14px;color:var(--muted);text-align:center;margin-bottom:8px">CBRE example: AI model predicting whether a lease will be renewed</p>
+    <div class="cm-grid">
+      <div class="cm-cell tp">
+        <div class="cc-val">847</div>
+        <div class="cc-label">✅ True Positive<br>Predicted renew → Did renew</div>
+      </div>
+      <div class="cm-cell fp">
+        <div class="cc-val">43</div>
+        <div class="cc-label">❌ False Positive<br>Predicted renew → Didn't renew</div>
+      </div>
+      <div class="cm-cell fn">
+        <div class="cc-val">61</div>
+        <div class="cc-label">⚠️ False Negative<br>Predicted not renew → Did renew</div>
+      </div>
+      <div class="cm-cell tn">
+        <div class="cc-val">312</div>
+        <div class="cc-label">✅ True Negative<br>Predicted not renew → Didn't</div>
+      </div>
+    </div>
+    <div class="highlight-box amber" style="margin-top:16px">
+      <span class="hb-icon">💡</span>
+      <div class="hb-text">For lease renewal prediction, <strong>False Negatives are costly</strong> — you missed a client about to leave. So you'd optimise for <strong>Recall</strong> rather than pure accuracy.</div>
+    </div>
+  </div>
+
+  <div class="cbre-box">
+    <div class="cbre-label">CBRE in Action</div>
+    <h4>Which metric matters for each CBRE AI use case?</h4>
+    <div class="cbre-example-grid">
+      <div class="cbre-example">
+        <span class="ce-icon">🏠</span>
+        <div class="ce-title">Property Valuation Model</div>
+        <div class="ce-desc">Use MAE (Mean Absolute Error) — average £ difference between predicted and actual price. Simple and interpretable for clients.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">⚠️</span>
+        <div class="ce-title">Lease Default Risk</div>
+        <div class="ce-desc">Use Recall — missing a high-risk tenant is far costlier than a false alarm. Catch every risk, even if some are wrong.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">🎯</span>
+        <div class="ce-title">Lead Scoring Model</div>
+        <div class="ce-desc">Use Precision — brokers only follow up on flagged leads. False alarms waste their time. High precision = only quality leads surfaced.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">📊</span>
+        <div class="ce-title">Market Report Classifier</div>
+        <div class="ce-desc">Use F1 Score — balanced metric when both missing relevant reports and surfacing irrelevant ones carry equal cost.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="next-day">
+    <div class="nd-left">
+      <div class="nd-label">Up next · Day 6</div>
+      <div class="nd-title">Types of AI Models</div>
+      <div class="nd-sub">The right tool for each job</div>
+    </div>
+  </div>
+</div>
+
+<!-- INTERACTIVE -->
+<div id="page-interactive" class="page">
+  <div class="hero">
+    <div class="hero-badge">Interactive</div>
+    <h1>Build your<br><span style="color:var(--accent)">intuition</span></h1>
+    <p>Drag the sliders. Watch how precision and recall trade off in real time.</p>
+  </div>
+
+  <div class="eval-demo">
+    <h4>🏢 CBRE Lease Renewal Predictor</h4>
+    <div class="ed-sub">Adjust the model's detection threshold — the point at which it decides "this tenant will renew". See how it affects your key metrics.</div>
+
+    <div class="slider-row">
+      <span class="slider-label">Detection threshold</span>
+      <input type="range" class="eval-slider" id="threshold" min="10" max="90" value="50" oninput="updateMetrics()">
+      <span class="slider-val" id="thresh-val">50%</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-label">Total leases analysed</span>
+      <input type="range" class="eval-slider" id="total" min="500" max="2000" value="1000" oninput="updateMetrics()">
+      <span class="slider-val" id="total-val">1,000</span>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-box">
+        <div class="mb-val" id="m-accuracy">—</div>
+        <div class="mb-label">Accuracy</div>
+      </div>
+      <div class="metric-box">
+        <div class="mb-val" id="m-precision">—</div>
+        <div class="mb-label">Precision</div>
+      </div>
+      <div class="metric-box">
+        <div class="mb-val" id="m-recall">—</div>
+        <div class="mb-label">Recall</div>
+      </div>
+      <div class="metric-box">
+        <div class="mb-val" id="m-f1">—</div>
+        <div class="mb-label">F1 Score</div>
+      </div>
+    </div>
+
+    <div id="eval-insight" style="margin-top:14px;font-size:13px;color:var(--muted);line-height:1.6;padding:12px 16px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);"></div>
+  </div>
+
+  <div class="highlight-box blue">
+    <span class="hb-icon">🎯</span>
+    <div class="hb-text"><strong>The precision-recall trade-off is real.</strong> A low threshold catches more renewals (high recall) but flags more false alarms (low precision). A high threshold is more selective (high precision) but misses more real renewals (low recall). The right balance depends on what mistakes cost your business most.</div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <div class="hero-badge">Knowledge Check</div>
+    <h1>Test<br><span style="color:var(--accent)">yourself</span></h1>
+    <p>5 questions — all CBRE scenarios. Can you pick the right metric?</p>
+  </div>
+  <div id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <div class="score-num" id="score-num"></div>
+    <div style="font-size:14px;color:var(--muted);margin-top:4px">out of 5</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="btn btn-ghost" style="margin-top:20px" onclick="resetQuiz()">↺ Try again</button>
+  </div>
+</div>
+
+<!-- GLOSSARY -->
+<div id="page-glossary" class="page">
+  <div class="hero">
+    <div class="hero-badge">Your Vocabulary</div>
+    <h1>Day 5<br><span style="color:var(--accent)">Key Terms</span></h1>
+    <p>10 terms. Running total: <strong>50 across 5 days.</strong></p>
+  </div>
+  <div class="gloss-grid" id="gloss-grid"></div>
+  <div class="highlight-box green" style="margin-top:24px">
+    <span class="hb-icon">🔗</span>
+    <div class="hb-text"><strong>Connect the dots:</strong> Day 3 showed how models learn. Day 4 showed the architecture. Day 5 shows how you measure whether it actually works. Tomorrow — the different types of models and which fits which problem.</div>
+  </div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// METRICS
+const metricData = {
+  accuracy:  { title:'Accuracy', text:'Best when: classes are balanced and all mistakes cost equally.\n\nCBRE example: Property type classification (Office/Retail/Industrial) where all types appear roughly equally and misclassifying any is equally costly.\n\nWatch out for: Class imbalance. If 95% of properties are "standard" and 5% are "distressed", a model that always predicts "standard" achieves 95% accuracy but catches zero distressed properties.' },
+  precision: { title:'Precision', text:'Best when: false alarms are costly — you only want to flag something if you\'re sure.\n\nCBRE example: Lead scoring for brokers. If the model flags 100 leads but 80 are wrong (low precision), brokers waste time. High precision = only the highest-quality leads surfaced.\n\nFormula: Of all the things I predicted positive, how many were actually positive?' },
+  recall:    { title:'Recall (Sensitivity)', text:'Best when: missing a real positive case is the bigger risk.\n\nCBRE example: Lease default risk. Missing a tenant who is about to default is far costlier than a false alarm. You\'d rather investigate 10 false alarms than miss one real default.\n\nFormula: Of all actual positives, how many did the model correctly catch?' },
+  f1:        { title:'F1 Score', text:'Best when: you need a balance of precision and recall and can\'t prioritise one over the other.\n\nCBRE example: Market report relevance classifier — missing relevant reports is bad (low recall), but surfacing too many irrelevant ones is also bad (low precision). F1 balances both.\n\nNote: F1 is the harmonic mean of precision and recall — it penalises extreme imbalance between the two.' },
+};
+
+function showMetric(id, el) {
+  document.querySelectorAll('.metric-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  const d = metricData[id];
+  const det = document.getElementById('metric-detail');
+  det.innerHTML = `<strong style="color:var(--accent)">${d.title}</strong><br><br>${d.text.replace(/\n\n/g,'<br><br>')}`;
+  det.classList.add('show');
+}
+
+// EVAL DEMO
+function updateMetrics() {
+  const thresh = parseInt(document.getElementById('threshold').value);
+  const total  = parseInt(document.getElementById('total').value);
+  document.getElementById('thresh-val').textContent = thresh + '%';
+  document.getElementById('total-val').textContent = total.toLocaleString();
+
+  // Simulate realistic metrics based on threshold
+  const actualPositive = Math.round(total * 0.72);
+  const actualNegative = total - actualPositive;
+  const recallRate = Math.max(0.3, Math.min(0.99, 1.1 - thresh/90));
+  const precisionRate = Math.max(0.3, Math.min(0.99, 0.4 + thresh/120));
+
+  const tp = Math.round(actualPositive * recallRate);
+  const fn = actualPositive - tp;
+  const fp = Math.round(tp * (1 - precisionRate) / precisionRate);
+  const tn = Math.max(0, actualNegative - fp);
+
+  const accuracy  = Math.round((tp + tn) / total * 100);
+  const precision = Math.round(tp / (tp + fp) * 100);
+  const recall    = Math.round(tp / (tp + fn) * 100);
+  const f1 = Math.round(2 * precision * recall / (precision + recall));
+
+  const colorFor = v => v >= 80 ? var_green : v >= 60 ? var_amber : var_red;
+
+  document.getElementById('m-accuracy').textContent  = accuracy + '%';
+  document.getElementById('m-precision').textContent = precision + '%';
+  document.getElementById('m-recall').textContent    = recall + '%';
+  document.getElementById('m-f1').textContent        = f1 + '%';
+
+  document.getElementById('m-accuracy').style.color  = colorFor(accuracy);
+  document.getElementById('m-precision').style.color = colorFor(precision);
+  document.getElementById('m-recall').style.color    = colorFor(recall);
+  document.getElementById('m-f1').style.color        = colorFor(f1);
+
+  let insight = '';
+  if (thresh < 35) insight = `Low threshold: catching ${recall}% of renewals (high recall) but ${100-precision}% of flags are wrong (low precision). Good if missing renewals is costly. Bad if brokers are overwhelmed with false alarms.`;
+  else if (thresh > 65) insight = `High threshold: only flagging high-confidence renewals (${precision}% precision) but missing ${100-recall}% of actual renewals (low recall). Good for broker efficiency. Risky if missing renewals is costly.`;
+  else insight = `Balanced threshold: ${precision}% precision, ${recall}% recall. A reasonable trade-off — most CBRE use cases would start here and adjust based on real-world feedback.`;
+  document.getElementById('eval-insight').textContent = insight;
+}
+
+const var_green = '#1a8a52', var_amber = '#c47d0a', var_red = '#c0392b';
+
+// QUIZ
+const questions = [
+  { q:"CBRE's lease default model flags 200 tenants as high risk. Only 40 actually default. The other 160 are fine. What is the model's precision?",
+    opts:["20%","40%","80%","95%"],
+    correct:0,
+    feedback:"Precision = TP / (TP + FP) = 40 / (40 + 160) = 40/200 = 20%. The model has very low precision — 80% of its alerts are false alarms. You'd want to raise the threshold to improve precision." },
+  { q:"A CBRE property fraud detection model has 99% accuracy but only catches 10% of actual fraud cases. What is the likely problem?",
+    opts:["The model is overfitting","Class imbalance — fraud is rare so always predicting 'not fraud' gives high accuracy","The test set is too small","The model needs more layers"],
+    correct:1,
+    feedback:"Classic class imbalance problem. If only 1% of transactions are fraud, predicting 'not fraud' every time gives 99% accuracy but catches nothing. For fraud detection, Recall is the critical metric — how many real fraud cases did you catch?" },
+  { q:"CBRE wants to build a lead scoring model. Brokers hate wasting time on bad leads. Which metric should be prioritised?",
+    opts:["Recall — catch as many leads as possible","Accuracy — be right as often as possible","Precision — only surface leads you're confident about","F1 — balance both equally"],
+    correct:2,
+    feedback:"Precision. Brokers only follow up on flagged leads, so false alarms directly waste their time and erode trust in the model. You want high precision — when the model says 'good lead', it should almost always be right." },
+  { q:"What is the purpose of a validation set (separate from the test set)?",
+    opts:["To train the model on more data","To tune the model during training and catch overfitting early — without contaminating the test set","To share results with stakeholders","To measure final model performance"],
+    correct:1,
+    feedback:"The validation set is used during training to tune hyperparameters and detect overfitting early. The test set is kept completely separate and used only once at the very end — to get an honest estimate of real-world performance. Using the test set during development would inflate your performance estimates." },
+  { q:"A CBRE valuation model predicts property prices. Which metric is most meaningful to report to clients?",
+    opts:["F1 Score","Recall","Mean Absolute Error (MAE) in £","AUC-ROC"],
+    correct:2,
+    feedback:"MAE (Mean Absolute Error) — the average £ difference between the model's prediction and the actual sale price. It's interpretable: 'Our model is accurate to within £45,000 on average.' Clients understand this. F1, Recall, and AUC-ROC are classification metrics — not appropriate for price prediction." },
+];
+
+let answers = {};
+function buildQuiz() {
+  const c = document.getElementById('quiz-container');
+  c.innerHTML = ''; answers = {};
+  document.getElementById('quiz-score').style.display = 'none';
+  questions.forEach((q,qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<div class="q-text">Q${qi+1}. ${q.q}</div><div class="q-options">${q.opts.map((o,oi)=>`<button class="q-opt" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join('')}</div><div class="q-feedback" id="qf${qi}"></div>`;
+    c.appendChild(div);
+  });
+}
+function answer(qi,oi) {
+  if(answers[qi]!==undefined)return;
+  answers[qi]=oi;
+  const q=questions[qi],ok=oi===q.correct;
+  q.opts.forEach((_,i)=>{
+    const b=document.getElementById(`q${qi}o${i}`);
+    b.disabled=true;
+    if(i===q.correct)b.classList.add('correct');
+    else if(i===oi&&!ok)b.classList.add('wrong');
+    else b.classList.add('reveal');
+  });
+  const fb=document.getElementById('qf'+qi);
+  fb.textContent=(ok?'✓ ':'✗ ')+q.feedback;
+  fb.className='q-feedback show '+(ok?'ok':'no');
+  if(Object.keys(answers).length===questions.length)setTimeout(showScore,600);
+}
+function showScore(){
+  const score=questions.filter((q,i)=>answers[i]===q.correct).length;
+  const msgs=['Revisit the Learn tab — focus on which metric fits which scenario.','A few gaps — the CBRE examples in the Learn tab will make these click.','Solid! Evaluation metrics are genuinely tricky — you\'re getting there.','Strong result — you can now have a real conversation about model performance.','Perfect! You understand evaluation better than most data professionals. On to Day 6! 🚀'];
+  document.getElementById('score-num').textContent=score;
+  document.getElementById('score-msg').textContent=msgs[score];
+  document.getElementById('quiz-score').style.display='block';
+  document.getElementById('quiz-score').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetQuiz(){buildQuiz();}
+
+const glossary=[
+  {term:"Training Set",def:"The data the model learns from. Never used for evaluation."},
+  {term:"Validation Set",def:"Used during training to tune the model and catch overfitting. Separate from test set."},
+  {term:"Test Set",def:"Held completely separate. Used once at the end to measure real-world performance."},
+  {term:"Accuracy",def:"% of all predictions that were correct. Misleading with imbalanced classes."},
+  {term:"Precision",def:"Of all predicted positives, how many were actually positive? Minimises false alarms."},
+  {term:"Recall",def:"Of all actual positives, how many did the model catch? Minimises missed cases."},
+  {term:"F1 Score",def:"Harmonic mean of precision and recall. Best when both types of error matter equally."},
+  {term:"False Positive",def:"The model predicted positive, but the answer was negative. A false alarm."},
+  {term:"False Negative",def:"The model predicted negative, but the answer was positive. A missed case."},
+  {term:"Confusion Matrix",def:"A table showing TP, FP, FN, TN — the full picture of where a model succeeds and fails."},
+];
+const gg=document.getElementById('gloss-grid');
+glossary.forEach(g=>{
+  const d=document.createElement('div');
+  d.className='gloss-item';
+  d.innerHTML=`<div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div>`;
+  gg.appendChild(d);
+});
+
+buildQuiz();
+updateMetrics();
+</script>
+</body>
+</html>
