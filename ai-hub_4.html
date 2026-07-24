@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Learning Hub · CBRE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #f5f5f3;
+  --surface: #ffffff;
+  --surface2: #eeede9;
+  --border: #e0ddd6;
+  --text: #1a1916;
+  --muted: #7a7668;
+  --cbre: #003f2d;
+  --cbre-light: #006a4e;
+  --cbre-accent: #17e88f;
+  --gold: #c8a84b;
+  --sans: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+/* HEADER */
+header {
+  background: var(--cbre);
+  padding: 0 32px;
+}
+.header-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 0; gap: 20px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 16px; }
+.brand-logo {
+  background: var(--cbre-accent); color: var(--cbre);
+  font-weight: 800; font-size: 14px; padding: 6px 12px; border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+.brand-text h1 { font-size: 18px; font-weight: 700; color: #ffffff; letter-spacing: -0.3px; }
+.brand-text p  { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+.header-stats { display: flex; gap: 24px; }
+.stat { text-align: center; }
+.stat-num { font-size: 22px; font-weight: 800; color: var(--cbre-accent); font-family: var(--mono); }
+.stat-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+/* PROGRESS BANNER */
+.progress-banner {
+  background: var(--cbre-light); padding: 14px 32px;
+}
+.progress-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.prog-label { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8); white-space: nowrap; }
+.prog-track {
+  flex: 1; min-width: 120px; height: 6px;
+  background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden;
+}
+.prog-fill {
+  height: 100%; background: var(--cbre-accent); border-radius: 3px; transition: width 0.5s ease;
+}
+.prog-pct { font-size: 13px; font-weight: 700; color: var(--cbre-accent); white-space: nowrap; font-family: var(--mono); }
+.prog-note { font-size: 12px; color: rgba(255,255,255,0.5); margin-left: auto; white-space: nowrap; }
+
+/* HERO BAND */
+.hero-band {
+  background: var(--surface); border-bottom: 1px solid var(--border); padding: 28px 32px;
+}
+.hero-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+}
+.hero-copy h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 6px; }
+.hero-copy p  { font-size: 14px; color: var(--muted); max-width: 560px; line-height: 1.7; }
+.hero-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.pill {
+  padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); color: var(--muted); background: var(--surface2);
+}
+.pill.green { background: rgba(0,63,45,0.08); color: var(--cbre); border-color: rgba(0,63,45,0.2); }
+
+.how-it-works {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 20px; min-width: 240px;
+}
+.how-it-works h4 { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+.how-step { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.how-step:last-child { margin-bottom: 0; }
+.how-num {
+  width: 20px; height: 20px; border-radius: 50%; background: var(--cbre);
+  color: white; font-size: 10px; font-weight: 700; display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0; margin-top: 1px;
+}
+.how-text { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* WEEK FILTER */
+.filter-bar {
+  padding: 20px 32px 0;
+  max-width: 1100px; margin: 0 auto;
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+}
+.filter-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 4px; }
+.filter-btn {
+  padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  font-family: var(--sans); transition: all 0.15s;
+}
+.filter-btn:hover { border-color: var(--cbre); color: var(--cbre); }
+.filter-btn.active { background: var(--cbre); color: white; border-color: var(--cbre); }
+
+/* MAIN GRID */
+.main { max-width: 1100px; margin: 0 auto; padding: 24px 32px 60px; }
+
+.week-block { margin-bottom: 32px; }
+.week-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.week-num {
+  background: var(--cbre); color: white; font-size: 10px; font-weight: 700;
+  padding: 3px 8px; border-radius: 3px; font-family: var(--mono); letter-spacing: 0.5px;
+}
+.week-title { font-size: 14px; font-weight: 700; }
+.week-desc  { font-size: 12px; color: var(--muted); margin-left: auto; }
+.week-prog  { font-size: 12px; font-weight: 600; color: var(--cbre); font-family: var(--mono); }
+
+.days-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px;
+}
+
+/* DAY CARD */
+.day-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px; cursor: pointer; transition: all 0.15s; position: relative;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.day-card:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.08); border-color: #ccc; }
+.day-card.locked { opacity: 0.45; cursor: default; }
+.day-card.locked:hover { box-shadow: none; border-color: var(--border); }
+.day-card.completed { background: #f0faf5; border-color: #a8d8bc; }
+.day-card.today { border-color: var(--cbre); box-shadow: 0 0 0 2px rgba(0,63,45,0.12); }
+
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.card-day { font-size: 10px; font-weight: 700; font-family: var(--mono); color: var(--muted); }
+.card-status { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.card-status.done { background: var(--cbre); border-color: var(--cbre); color: white; font-size: 9px; }
+.card-status.today-dot { background: var(--cbre); border-color: var(--cbre); }
+.card-status.locked-dot { background: var(--surface2); }
+
+.card-emoji { font-size: 24px; }
+.card-title { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text); }
+.card-sub   { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+.today-badge {
+  position: absolute; top: -8px; left: 12px;
+  background: var(--cbre); color: white; font-size: 9px; font-weight: 700;
+  padding: 2px 8px; border-radius: 3px; letter-spacing: 0.5px;
+}
+.open-badge {
+  background: var(--cbre); color: white; border-radius: 4px;
+  font-size: 10px; font-weight: 700; padding: 2px 8px; margin-top: 4px;
+  display: inline-block; letter-spacing: 0.3px; align-self: flex-start;
+}
+.coming-badge {
+  background: var(--surface2); color: var(--muted); border-radius: 4px;
+  font-size: 10px; font-weight: 600; padding: 2px 8px; margin-top: 4px;
+  display: inline-block; align-self: flex-start;
+}
+
+/* SHARE BANNER */
+.share-banner {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px 24px; margin-bottom: 28px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.share-banner .sb-icon { font-size: 28px; flex-shrink: 0; }
+.share-banner .sb-text h4 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.share-banner .sb-text p  { font-size: 13px; color: var(--muted); }
+.share-banner .sb-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  padding: 8px 16px; border-radius: 7px; cursor: pointer; font-family: var(--sans);
+  font-size: 13px; font-weight: 600; border: none; transition: all 0.15s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-cbre { background: var(--cbre); color: white; }
+.btn-cbre:hover { background: var(--cbre-light); }
+.btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--border); }
+
+/* MODAL */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 200; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: 14px; max-width: 520px; width: 100%;
+  max-height: 88vh; overflow-y: auto; padding: 28px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+}
+.modal-close-row { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.modal-close {
+  background: var(--surface2); border: none; border-radius: 6px;
+  width: 28px; height: 28px; cursor: pointer; font-size: 14px; color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: var(--border); }
+.m-day-label { font-size: 11px; font-weight: 700; font-family: var(--mono); color: var(--muted); margin-bottom: 6px; }
+.m-emoji { font-size: 38px; margin-bottom: 12px; display: block; }
+.m-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.3px; }
+.m-sub { font-size: 14px; color: var(--muted); font-style: italic; margin-bottom: 18px; line-height: 1.6; }
+.m-section { margin-bottom: 16px; }
+.m-section h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; }
+.m-section ul { list-style: none; }
+.m-section ul li { font-size: 14px; color: #3a4050; padding: 3px 0; line-height: 1.5; }
+.m-section ul li::before { content: "→ "; color: var(--muted); }
+.m-section p { font-size: 14px; color: #3a4050; line-height: 1.7; }
+.m-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.btn-open { background: var(--cbre); color: white; flex: 1; justify-content: center; padding: 12px; font-size: 14px; }
+.btn-open:hover { background: var(--cbre-light); }
+.btn-mark { background: #f0faf5; color: var(--cbre); border: 1px solid #a8d8bc; }
+.btn-mark:hover { background: #dff5eb; }
+.btn-unmark { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+/* FOOTER */
+footer {
+  background: var(--cbre); color: rgba(255,255,255,0.4); text-align: center;
+  padding: 20px; font-size: 12px;
+}
+footer strong { color: rgba(255,255,255,0.7); }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--text); color: white; padding: 10px 20px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; z-index: 300; transition: transform 0.3s ease;
+  white-space: nowrap; pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 600px) {
+  header, .progress-banner, .hero-band, .filter-bar, .main { padding-left: 16px; padding-right: 16px; }
+  .header-stats { gap: 16px; }
+  .days-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">CBRE</div>
+      <div class="brand-text">
+        <h1>AI Learning Hub</h1>
+        <p>30-Day AI Fluency Programme · Team Edition</p>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat">
+        <div class="stat-num">30</div>
+        <div class="stat-label">Days</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="stat-done">0</div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Weeks</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="progress-banner">
+  <div class="progress-inner">
+    <span class="prog-label">Your progress</span>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="prog-pct" id="prog-pct">0 / 30</span>
+    <span class="prog-note">Track resets per browser · each person has their own progress</span>
+  </div>
+</div>
+
+<div class="hero-band">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <h2>One topic per day. Built for careers in AI.</h2>
+      <p>A structured 30-day programme taking you from AI basics to applied skills — one focused lesson per day. Built for CBRE professionals who want to lead in the AI space, not just follow it.</p>
+      <div class="hero-pills">
+        <span class="pill green">✓ No prior technical knowledge needed</span>
+        <span class="pill">20–30 min per day</span>
+        <span class="pill">Interactive lessons</span>
+        <span class="pill">Quizzes + glossary</span>
+      </div>
+    </div>
+    <div class="how-it-works">
+      <h4>How to use this hub</h4>
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-text">Click a day card to preview the lesson and what you'll learn</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-text">Open the lesson file in your browser to start learning</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-text">Mark it complete — your progress saves automatically</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <div class="how-text">Come back tomorrow for the next day</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="max-width:1100px;margin:0 auto;padding:20px 32px 0">
+  <div class="share-banner">
+    <span class="sb-icon">📤</span>
+    <div class="sb-text">
+      <h4>Share this hub with your team</h4>
+      <p>Everyone tracks their own progress locally. No login required — just open and learn.</p>
+    </div>
+    <div class="sb-actions">
+      <button class="btn btn-ghost" onclick="copyLink()">📋 Copy link</button>
+      <button class="btn btn-cbre" onclick="shareTeams()">💬 Share via Teams</button>
+    </div>
+  </div>
+</div>
+
+
+
+<div class="filter-bar" style="padding-top:8px">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active" onclick="setFilter('all', this)">All weeks</button>
+  <button class="filter-btn" onclick="setFilter(1, this)">Week 1 · Foundations</button>
+  <button class="filter-btn" onclick="setFilter(2, this)">Week 2 · How AI Works</button>
+  <button class="filter-btn" onclick="setFilter(3, this)">Week 3 · Applied AI</button>
+  <button class="filter-btn" onclick="setFilter(4, this)">Week 4 · Careers</button>
+  <button class="filter-btn" onclick="setFilter(5, this)">Week 5 · Future</button>
+</div>
+
+<div class="main" id="main-content"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-close-row">
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="m-day-label" id="m-day-label"></div>
+    <span class="m-emoji" id="m-emoji"></span>
+    <div class="m-title" id="m-title"></div>
+    <div class="m-sub" id="m-sub"></div>
+    <div class="m-section">
+      <h4>What you'll learn</h4>
+      <ul id="m-learn"></ul>
+    </div>
+    <div class="m-section">
+      <h4>Key terms</h4>
+      <ul id="m-terms"></ul>
+    </div>
+    <div class="m-section">
+      <h4>Career relevance</h4>
+      <p id="m-career"></p>
+    </div>
+    <div class="m-actions" id="m-actions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <strong>CBRE AI Learning Hub</strong> · 30-Day AI Fluency Programme · Built with Claude · Progress saved locally per browser
+</footer>
+
+<script>
+const DONE_KEY = 'cbre_ai30_done';
+
+// Days 1-3 have lesson files; rest are coming soon
+const availableFiles = {
+  1: 'https://ai-learning-eng.github.io/ai-learning/day1-what-is-ai.html',
+  2: 'https://ai-learning-eng.github.io/ai-learning/day2-data-fuel-of-ai.html',
+  3: 'https://ai-learning-eng.github.io/ai-learning/day3-how-ml-works.html',
+};
+
+const curriculum = [
+  { day:1,  week:1, emoji:"🌱", title:"What is AI, really?",             sub:"Separating hype from reality",               learn:["Narrow AI vs General AI vs AGI","AI is pattern matching, not thinking","AI vs ML vs Deep Learning vs LLMs","Why 2017–2024 was the inflection point"], terms:["AI","ML","Deep Learning","LLM","AGI","Hallucination","Neural Network","Model","Parameter","Training Data"], career:"Being able to explain AI clearly and accurately — without overhyping it — is a rare and valued skill in any organisation." },
+  { day:2,  week:1, emoji:"📊", title:"Data: the fuel of AI",            sub:"Why data quality beats algorithm quality",    learn:["Structured vs unstructured vs synthetic data","What training data actually is","Data labelling and human annotation","Three types of data bias"], terms:["Training Data","Structured Data","Unstructured Data","Data Labelling","Ground Truth","Bias","Historical Bias","Representation Bias","Synthetic Data","Distribution Shift"], career:"Data literacy is the single most transferable skill across AI, analytics, product, and strategy roles." },
+  { day:3,  week:1, emoji:"🧠", title:"How machine learning works",      sub:"Teaching by example, not by rules",          learn:["Supervised, unsupervised, and reinforcement learning","The predict → measure → adjust loop","Loss functions and gradient descent","Overfitting: memorising vs learning"], terms:["Supervised Learning","Unsupervised Learning","Reinforcement Learning","Loss Function","Gradient Descent","Backpropagation","Epoch","Overfitting","Underfitting","Generalisation"], career:"Even non-technical AI roles need this foundation to have credible conversations with ML engineers." },
+  { day:4,  week:1, emoji:"🔢", title:"Neural networks explained",       sub:"Layers, weights, and activation",            learn:["Neurons, layers, and the forward pass","What weights are and how they change","Activation functions in plain English","Why depth matters"], terms:["Neuron","Weight","Activation Function","Hidden Layer","Backpropagation","Forward Pass","Layer","Depth","ReLU","Architecture"], career:"Understanding neural networks lets you evaluate AI vendors and contribute to architecture discussions." },
+  { day:5,  week:1, emoji:"📈", title:"Model training & evaluation",     sub:"How do you know if a model is good?",         learn:["Train / validation / test splits","Accuracy, precision, recall, F1","Confusion matrices","Benchmarking and leaderboards"], terms:["Accuracy","Precision","Recall","F1 Score","Confusion Matrix","Benchmark","Validation Set","Test Set","False Positive","False Negative"], career:"Every AI project produces metrics. Knowing what they mean — and what they hide — makes you a sharper stakeholder." },
+  { day:6,  week:1, emoji:"🏗", title:"Types of AI models",              sub:"The right tool for each job",                learn:["Classification, regression, clustering, generation","Computer vision models","Recommendation systems","Time-series forecasting"], terms:["Classifier","Regression","Clustering","CNN","Recommendation Engine","Generative Model","Time Series","Object Detection","NLP","Multiclass"], career:"Knowing which type of model fits a problem is table-stakes knowledge for any AI project." },
+  { day:7,  week:1, emoji:"🔁", title:"Week 1 Review + Vocabulary",      sub:"Consolidate and connect the dots",            learn:["The AI hierarchy end to end","AI ⊃ ML ⊃ Deep Learning ⊃ LLMs","Common misconceptions to stop repeating","Your 30-term AI glossary"], terms:["AI","ML","Deep Learning","LLM","Training","Inference","Model","Benchmark","Overfitting","Bias"], career:"After one week, you can hold your own in most AI conversations — a genuine step up from most non-technical professionals." },
+  { day:8,  week:2, emoji:"✂️", title:"Tokenisation & embeddings",       sub:"How AI reads text",                          learn:["What a token is (not always a word)","Context windows measured in tokens","Vector embeddings: meaning as numbers","Why 'king − man + woman = queen' is real"], terms:["Token","Context Window","Embedding","Vector","Semantic Similarity","Tokeniser","Cosine Similarity","Dimensionality","Vocabulary","BPE"], career:"Embeddings underpin search, RAG, recommendations, and clustering — essential for AI product roles." },
+  { day:9,  week:2, emoji:"🎯", title:"Transformers & Attention",        sub:"The architecture that changed everything",    learn:["Why transformers replaced RNNs","Self-attention: how words relate to each other","The encoder-decoder structure","Why scale worked so well"], terms:["Transformer","Self-Attention","Encoder","Decoder","Attention Head","Positional Encoding","BERT","GPT","Seq2Seq","Multi-Head Attention"], career:"You'll hear 'transformer architecture' in almost every serious AI conversation. This is how you stop nodding along." },
+  { day:10, week:2, emoji:"💬", title:"Large Language Models (LLMs)",    sub:"What GPT, Claude, and Gemini actually are",  learn:["Pre-training: predicting the next token","Fine-tuning and instruction tuning","RLHF: teaching a model to be helpful","Why LLMs hallucinate — structurally"], terms:["LLM","Pre-training","Fine-tuning","RLHF","Hallucination","System Prompt","Instruction Tuning","Temperature","Top-p","Inference"], career:"LLMs are the core technology in most enterprise AI projects. Understanding them deeply separates AI-literate professionals." },
+  { day:11, week:2, emoji:"⚙️", title:"Inference & deployment",          sub:"From training to production",                learn:["Inference: using a trained model","Latency, throughput, and cost trade-offs","Quantisation and model compression","APIs vs self-hosted models"], terms:["Inference","Latency","Throughput","API","Quantisation","GPU","Token/Second","Batch Size","Cold Start","Model Serving"], career:"In product or strategy roles, you'll make decisions about model deployment. This gives you the vocabulary to do it well." },
+  { day:12, week:2, emoji:"🖼", title:"Multimodal AI",                   sub:"Beyond text — vision, audio, and more",      learn:["How vision-language models work","Image generation: diffusion models","Audio and speech models","What multimodal enables"], terms:["Multimodal","Diffusion Model","Vision-Language Model","Latent Space","CLIP","Stable Diffusion","Image Captioning","Text-to-Image","Speech Recognition","Cross-Modal"], career:"Multimodal AI is opening entirely new product categories. Being fluent here now puts you ahead of the curve." },
+  { day:13, week:2, emoji:"🔍", title:"RAG — Retrieval-Augmented Gen",  sub:"Grounding AI in your own data",              learn:["Chunking strategies and trade-offs","Vector databases: Pinecone, pgvector, Weaviate","Hybrid search: keyword + semantic","Evaluating your RAG pipeline"], terms:["Vector Database","Cosine Similarity","Chunking","Hybrid Search","Re-ranking","Embedding Model","Retrieval","Augmentation","Citation","Grounding"], career:"RAG is in almost every enterprise AI project. Knowing it well makes you genuinely useful in delivery teams." },
+  { day:14, week:2, emoji:"🤖", title:"Agentic AI & tool use",           sub:"AI that acts, not just answers",             learn:["ReAct: Reason + Act pattern","Tool calling in APIs","Multi-agent orchestration frameworks","When agents go wrong — and guardrails"], terms:["Agent","ReAct","Tool Calling","Orchestrator","Human-in-the-Loop","LangChain","AutoGen","Function Calling","Agent Loop","Planning"], career:"Agentic AI is where significant enterprise value will be created over the next 3–5 years. This is a career advantage." },
+  { day:15, week:3, emoji:"✍️", title:"Prompt engineering",              sub:"The skill that unlocks AI's potential",       learn:["Zero-shot, few-shot, chain-of-thought","System prompts and persona setting","Structured output: JSON, tables, lists","Anti-patterns that degrade output"], terms:["System Prompt","Few-Shot","Zero-Shot","Chain-of-Thought","Temperature","Structured Output","Persona","Context","Instruction","Prompt Template"], career:"Prompt engineering is a billable skill today. It also makes every knowledge worker using AI dramatically more productive." },
+  { day:16, week:3, emoji:"🏢", title:"AI in the enterprise",            sub:"How organisations actually adopt AI",         learn:["Build vs buy vs API decisions","The AI adoption maturity model","Change management for AI tools","Measuring ROI on AI investments"], terms:["AI Governance","Shadow IT","Pilot","AI CoE","ROI","Change Management","AI Maturity","Buy vs Build","Enterprise AI","Vendor Lock-in"], career:"If you want to lead AI initiatives — not just participate — this is essential strategic knowledge." },
+  { day:17, week:3, emoji:"🔒", title:"AI safety & alignment",           sub:"Making AI do what we actually want",          learn:["Alignment: why getting AI to behave is hard","RLHF and Constitutional AI","Jailbreaking and adversarial inputs","Anthropic's approach vs others"], terms:["Alignment","RLHF","Constitutional AI","Jailbreak","Red Teaming","Guardrails","Safety","Harmlessness","Honesty","Robustness"], career:"AI safety roles are among the most in-demand and well-compensated in the field." },
+  { day:18, week:3, emoji:"⚖️", title:"AI ethics & bias",               sub:"Who AI works for — and who it doesn't",       learn:["Types of algorithmic bias and sources","Fairness metrics and why they conflict","GDPR, EU AI Act, regulatory landscape","Building responsible AI practices"], terms:["Algorithmic Bias","Fairness","EU AI Act","Data Privacy","Explainability","Accountability","Transparency","Disparate Impact","Audit","Regulatory Compliance"], career:"Ethics and governance roles in AI are growing rapidly — high value for product, legal, or strategy roles." },
+  { day:19, week:3, emoji:"🛠", title:"AI tools landscape",              sub:"What exists, what it does, who builds it",    learn:["Foundation model providers: Anthropic, OpenAI, Google, Meta","Orchestration: LangChain, LlamaIndex, AutoGen","Vector DBs, observability, evals","Where to track new developments"], terms:["Foundation Model","Open Source","Hugging Face","LangChain","Model Hub","Fine-tuning Service","Observability","Evaluation Framework","Weights & Biases","Benchmark"], career:"Mapping the AI tooling landscape — and explaining trade-offs between providers — is high-value for consulting and strategy." },
+  { day:20, week:3, emoji:"📐", title:"AI product design",               sub:"How to design products people trust",         learn:["Designing for uncertainty in AI outputs","Progressive disclosure of confidence","When to show reasoning, when to hide it","Onboarding users to AI-powered features"], terms:["Explainability","Confidence Score","Human-in-the-Loop","Progressive Disclosure","Trust Calibration","UX","Error Handling","Feedback Loop","AI Feature","Onboarding"], career:"AI product design is a niche in high demand and poorly served — powerful if you have a product background." },
+  { day:21, week:3, emoji:"📋", title:"Week 3 Review: Applied AI",       sub:"Tying practice to concepts",                  learn:["The AI adoption journey end to end","Responsible AI as a system","Evaluating AI tools for a real use case","Your personal applied AI framework"], terms:["Prompt Engineering","AI Governance","Alignment","Bias","Foundation Model","ROI","Ethics","Safety","Product Design","Enterprise AI"], career:"After three weeks, you can have substantive conversations about AI in business contexts." },
+  { day:22, week:4, emoji:"🗺", title:"AI career map",                   sub:"Every role in the AI ecosystem",              learn:["Technical roles: ML engineer, data scientist, AI researcher","Product & strategy: AI PM, solutions architect","Governance & ethics: AI policy, responsible AI lead","Emerging roles: prompt engineer, AI trainer"], terms:["ML Engineer","Data Scientist","AI Product Manager","AI Consultant","AI Researcher","Solutions Architect","AI Trainer","Evaluator","AI Policy","AI Strategy"], career:"A clear career map lets you make targeted decisions about what to learn next and who to talk to." },
+  { day:23, week:4, emoji:"📝", title:"What AI hiring looks like",       sub:"What companies actually want",                learn:["How JDs for AI roles have changed 2022–2025","Technical skills vs AI literacy vs domain expertise","Portfolio projects that signal genuine capability","What to say in interviews"], terms:["AI Literacy","Domain Expertise","Portfolio","Technical Screen","Case Study","GitHub","Kaggle","AI Certification","Soft Skills","Career Pivot"], career:"Direct, practical career knowledge. Knowing what's valued in the market lets you focus your learning investment." },
+  { day:24, week:4, emoji:"🔨", title:"Building with AI (no-code)",      sub:"Create real things without writing code",     learn:["Zapier / Make: automating workflows with AI","Claude / ChatGPT API in no-code tools","Notion AI, Copilot, embedded AI tools","Building an AI-powered workflow from scratch"], terms:["No-Code","API","Automation","Workflow","Integration","Zapier","Make","Copilot","Notion AI","Low-Code"], career:"The ability to prototype AI solutions without code makes you a force multiplier on any team." },
+  { day:25, week:4, emoji:"🐍", title:"Python basics for AI",            sub:"The minimum viable code knowledge",           learn:["Variables, lists, and functions in 60 min","Reading and running a Jupyter notebook","Using the Anthropic / OpenAI Python SDK","Reading AI code without writing it"], terms:["Python","Jupyter Notebook","SDK","pip","API Key","Function","Variable","Loop","Library","Import"], career:"Even basic Python fluency expands your career options significantly across AI and analytics roles." },
+  { day:26, week:4, emoji:"📦", title:"Your first AI project",           sub:"Build something real this week",              learn:["How to scope an AI project for your portfolio","Three project ideas at different complexity levels","What makes a project portfolio-worthy","Documenting and presenting your work"], terms:["MVP","Prototype","Use Case","Evaluation","Demo","Scope","Deliverable","Stakeholder","Portfolio Project","Presentation"], career:"A concrete AI project is the single most effective thing you can do to demonstrate capability to a hiring manager." },
+  { day:27, week:4, emoji:"🌐", title:"The AI community",                sub:"Where to learn, who to follow, how to contribute", learn:["Key people to follow (researchers, practitioners, critics)","Newsletters and podcasts worth your time","How to contribute to open source and writing","Conferences: NeurIPS, ICLR, local meetups"], terms:["arXiv","Hugging Face","Discord","Open Source","Research Paper","Newsletter","Podcast","Conference","Meetup","Community"], career:"Community involvement signals genuine interest to employers — and is how most AI jobs are filled." },
+  { day:28, week:4, emoji:"🧩", title:"Week 4 Review + Portfolio Plan",  sub:"From learning to doing",                      learn:["Your skills audit: what roles require vs what you know","Your target AI role and 3 things to get there","Your portfolio project plan","Your 90-day next steps"], terms:["Skills Gap","Portfolio","Target Role","Network","Personal Brand","Career Plan","90-Day Plan","Mentor","LinkedIn","Outreach"], career:"This is the career planning session. By the end you'll have a clear, specific plan — not just motivation." },
+  { day:29, week:5, emoji:"🔭", title:"Where AI is headed",              sub:"Trends that will shape the next 5 years",     learn:["Scaling laws: have we hit a wall?","Reasoning models and test-time compute","Open source vs closed source dynamics","AI in science: AlphaFold, drug discovery, climate"], terms:["Scaling Laws","Reasoning Model","Open Weights","Synthetic Data","Agentic Systems","Test-Time Compute","Model Collapse","AI Scientist","Frontier Model","Emergent Capability"], career:"Thought leadership on AI's trajectory is valuable in consulting, strategy, and executive roles." },
+  { day:30, week:5, emoji:"🏁", title:"Your AI identity",                sub:"Wrap up, reflect, and commit",                learn:["Your personal AI narrative — how to talk about your knowledge","The 30 concepts you now own","Three things to build, write, or do in the next 30 days","Your ongoing learning system"], terms:["Personal Brand","AI Fluency","Thought Leadership","Continuous Learning","Career Pivot","Narrative","Identity","Expertise","Visibility","Next Steps"], career:"You've covered more ground in 30 days than most professionals cover in a year. Day 30 is about making that count." },
+];
+
+const weekMeta = {
+  1: { title: "Foundations",        desc: "What AI is, how it learns, and how to evaluate it" },
+  2: { title: "How AI Works",       desc: "Technical intuition: tokens, transformers, LLMs, RAG, agents" },
+  3: { title: "Applied AI",         desc: "Prompting, enterprise adoption, ethics, tools, product design" },
+  4: { title: "Building & Careers", desc: "Career map, hiring, building, portfolio, community" },
+  5: { title: "Edge & Future",      desc: "Where AI is headed and your AI identity" },
+};
+
+let doneData = '[]';
+try {
+  doneData = localStorage.getItem(DONE_KEY) || '[]';
+} catch (e) {
+  doneData = '[]';
+}
+const DONE_SET = new Set(JSON.parse(doneData));
+let currentFilter = 'all';
+let currentModal = null;
+
+function saveDone() {
+  try {
+    localStorage.setItem(DONE_KEY, JSON.stringify([...DONE_SET]));
+  } catch (e) {
+    // Sandboxed environment — progress cannot be saved locally
+  }
+}
+
+function getWeekDone(w) { return curriculum.filter(d => d.week === w && DONE_SET.has(d.day)).length; }
+function getWeekTotal(w){ return curriculum.filter(d => d.week === w).length; }
+
+function isAvailable(day) { return day in availableFiles; }
+function isToday(day) {
+  // "Today" = first available uncompleted day
+  for (const d of curriculum) {
+    if (isAvailable(d.day) && !DONE_SET.has(d.day)) return d.day === day;
+  }
+  return false;
+}
+
+function render() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = '';
+
+  const weeks = currentFilter === 'all' ? [1,2,3,4,5] : [currentFilter];
+
+  weeks.forEach(w => {
+    const weekDays = curriculum.filter(d => d.week === w);
+    const doneCnt = getWeekDone(w);
+    const totalCnt = getWeekTotal(w);
+
+    const block = document.createElement('div');
+    block.className = 'week-block';
+
+    block.innerHTML = `
+      <div class="week-header">
+        <span class="week-num">WEEK ${w}</span>
+        <span class="week-title">${weekMeta[w].title}</span>
+        <span class="week-desc">${weekMeta[w].desc}</span>
+        <span class="week-prog">${doneCnt}/${totalCnt}</span>
+      </div>
+      <div class="days-grid" id="grid-w${w}"></div>
+    `;
+    main.appendChild(block);
+
+    const grid = block.querySelector(`#grid-w${w}`);
+    weekDays.forEach(d => {
+      const avail = isAvailable(d.day);
+      const done  = DONE_SET.has(d.day);
+      const today = isToday(d.day);
+
+      const card = document.createElement('div');
+      card.className = 'day-card' + (done ? ' completed' : '') + (!avail && !done ? ' locked' : '') + (today ? ' today' : '');
+      card.onclick = avail || done ? () => openModal(d.day) : null;
+
+      const statusIcon = done ? '<div class="card-status done">✓</div>' :
+                         today ? '<div class="card-status today-dot"></div>' :
+                         avail ? '<div class="card-status"></div>' :
+                         '<div class="card-status locked-dot"></div>';
+
+      const badge = done  ? '' :
+                    today ? '<span class="open-badge">TODAY</span>' :
+                    avail ? '<span class="open-badge">OPEN</span>' :
+                    '<span class="coming-badge">Coming soon</span>';
+
+      const todayBadge = today ? '<div class="today-badge">START HERE</div>' : '';
+
+      card.innerHTML = `
+        ${todayBadge}
+        <div class="card-top">
+          <span class="card-day">Day ${d.day}</span>
+          ${statusIcon}
+        </div>
+        <div class="card-emoji">${d.emoji}</div>
+        <div class="card-title">${d.title}</div>
+        <div class="card-sub">${d.sub}</div>
+        ${badge}
+      `;
+      grid.appendChild(card);
+    });
+  });
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = DONE_SET.size;
+  const pct = Math.round((total / 30) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = total + ' / 30';
+  document.getElementById('stat-done').textContent = total;
+}
+
+function setFilter(val, el) {
+  currentFilter = val;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function openModal(dayNum) {
+  const d = curriculum.find(x => x.day === dayNum);
+  currentModal = d;
+  const avail = isAvailable(dayNum);
+  const done  = DONE_SET.has(dayNum);
+
+  document.getElementById('m-day-label').textContent = `Day ${d.day} · Week ${d.week}: ${weekMeta[d.week].title}`;
+  document.getElementById('m-emoji').textContent = d.emoji;
+  document.getElementById('m-title').textContent = d.title;
+  document.getElementById('m-sub').textContent = d.sub;
+  document.getElementById('m-learn').innerHTML = d.learn.map(l => `<li>${l}</li>`).join('');
+  document.getElementById('m-terms').innerHTML = d.terms.slice(0,6).map(t => `<li>${t}</li>`).join('');
+  document.getElementById('m-career').textContent = d.career;
+
+  const actions = document.getElementById('m-actions');
+  actions.innerHTML = '';
+
+  if (avail) {
+    const openBtn = document.createElement('button');
+    openBtn.className = 'btn btn-open';
+    openBtn.textContent = '📖 Open lesson';
+    openBtn.onclick = () => {
+      window.open(availableFiles[dayNum], '_blank');
+    };
+    actions.appendChild(openBtn);
+  }
+
+  const markBtn = document.createElement('button');
+  if (done) {
+    markBtn.className = 'btn btn-unmark';
+    markBtn.textContent = 'Mark as not done';
+    markBtn.onclick = () => { DONE_SET.delete(dayNum); saveDone(); render(); closeModalDirect(); showToast('Unmarked Day ' + dayNum); };
+  } else if (avail) {
+    markBtn.className = 'btn btn-mark';
+    markBtn.textContent = '✓ Mark complete';
+    markBtn.onclick = () => { DONE_SET.add(dayNum); saveDone(); render(); closeModalDirect(); showToast('Day ' + dayNum + ' completed! 🎉'); };
+  }
+  if (done || avail) actions.appendChild(markBtn);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'btn btn-ghost';
+  closeBtn.textContent = 'Close';
+  closeBtn.onclick = closeModalDirect;
+  actions.appendChild(closeBtn);
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) { if (e.target === document.getElementById('modal-overlay')) closeModalDirect(); }
+function closeModalDirect() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  currentModal = null;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => showToast('Link copied! Share with your team 📋'));
+}
+
+function shareTeams() {
+  const url = `https://teams.microsoft.com/share?href=${encodeURIComponent(window.location.href)}&msgText=${encodeURIComponent('Join our 30-day AI learning journey! Open this hub and start with Day 1 🚀')}`;
+  window.open(url, '_blank');
+}
+
+// Mark days 13 and 14 as done by default if not already set
+// (since the user has already covered RAG and Agentic AI)
+[13, 14].forEach(d => { if (!DONE_SET.has(d)) {} }); // leave to user to mark
+
+render();
+</script>
+</body>
+</html>
