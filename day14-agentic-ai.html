@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 14 · Agentic AI & Tool Use</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#f6f8fa;--surface:#fff;--surface2:#eef1f5;--border:#dde2ea;
+  --text:#181c24;--muted:#6b7588;--accent:#2d6be4;--green:#1a8a52;
+  --amber:#c47d0a;--red:#c0392b;--purple:#6b3fa0;
+  --cbre:#003f2d;--cbre-light:#006a4e;--cbre-accent:#17e88f;
+  --sans:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+.topbar{background:var(--cbre);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.day-pill{background:var(--cbre-accent);color:var(--cbre);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--mono);}
+.topbar-title{font-size:15px;font-weight:700;color:white;}
+.topbar-sub{font-size:12px;color:rgba(255,255,255,0.5);margin-left:auto;}
+nav{display:flex;background:var(--surface);border-bottom:2px solid var(--border);padding:0 24px;overflow-x:auto;}
+.tab{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);border:none;background:transparent;font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.page{display:none;max-width:900px;margin:0 auto;padding:32px 24px 80px;}
+.page.active{display:block;}
+.hero{padding:32px 0 28px;}
+.hero-badge{display:inline-block;background:rgba(45,107,228,0.1);border:1px solid rgba(45,107,228,0.3);color:var(--accent);font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.hero h1 span{color:var(--accent);}
+.hero p{font-size:15px;color:var(--muted);margin-top:10px;max-width:520px;line-height:1.6;}
+.divider{display:flex;align-items:center;gap:12px;margin:28px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-text{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.highlight-box{border-radius:12px;padding:16px 20px;margin:14px 0;display:flex;align-items:flex-start;gap:14px;}
+.highlight-box.blue{background:#eff6ff;border:1px solid #bfdbfe;}
+.highlight-box.green{background:#f0fdf4;border:1px solid #bbf7d0;}
+.highlight-box.amber{background:#fffbeb;border:1px solid #fde68a;}
+.highlight-box.red{background:#fef2f2;border:1px solid #fecaca;}
+.hb-icon{font-size:22px;flex-shrink:0;margin-top:2px;}
+.hb-text{font-size:14px;color:#3a4050;line-height:1.7;}
+.hb-text strong{color:var(--text);font-weight:700;}
+/* COMPARE */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:20px 0;}
+@media(max-width:580px){.compare-grid{grid-template-columns:1fr;}}
+.compare-col{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.compare-col h4{font-size:13px;font-weight:700;margin-bottom:10px;}
+.compare-col.chat h4{color:var(--muted);}
+.compare-col.rag h4{color:var(--accent);}
+.compare-col.agent h4{color:var(--green);}
+.compare-col ul{list-style:none;}
+.compare-col ul li{font-size:12px;color:#3a4050;padding:3px 0;}
+.compare-col ul li::before{content:"→ ";color:var(--muted);}
+/* LOOP */
+.loop-container{position:relative;display:flex;justify-content:center;align-items:center;margin:28px 0;min-height:280px;}
+.loop-ring{position:relative;width:260px;height:260px;flex-shrink:0;}
+.loop-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface2);border:2px solid var(--cbre);border-radius:50%;width:72px;height:72px;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:2;}
+.loop-node{position:absolute;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;transition:all 0.2s;min-width:80px;transform:translate(-50%,-50%);}
+.loop-node:hover,.loop-node.active{border-color:var(--accent);background:#eff6ff;color:var(--accent);}
+.loop-node .n-icon{font-size:16px;display:block;margin-bottom:3px;}
+.loop-node.n-observe{top:calc(50% - 110px);left:50%;}
+.loop-node.n-think{top:50%;left:calc(50% + 110px);}
+.loop-node.n-act{top:calc(50% + 110px);left:50%;}
+.loop-node.n-reflect{top:50%;left:calc(50% - 110px);}
+.loop-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+.loop-explain{flex:1;max-width:300px;margin-left:28px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;min-height:160px;}
+@media(max-width:640px){.loop-container{flex-direction:column;}.loop-explain{margin-left:0;margin-top:16px;max-width:100%;}}
+/* TOOLS */
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:16px 0;}
+.tool-chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;cursor:pointer;transition:all 0.15s;text-align:center;}
+.tool-chip:hover,.tool-chip.selected{border-color:var(--amber);background:#fffbeb;}
+.tool-chip .t-icon{font-size:20px;margin-bottom:4px;display:block;}
+.tool-chip .t-name{font-size:12px;font-weight:700;}
+.tool-explain{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:8px;font-size:14px;color:#3a4050;line-height:1.7;display:none;}
+.tool-explain.show{display:block;}
+/* AGENT TRACE */
+.trace-container{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;min-height:120px;max-height:320px;overflow-y:auto;font-family:var(--mono);font-size:12px;}
+.trace-line{padding:5px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start;}
+.trace-line:last-child{border-bottom:none;}
+.trace-role{font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;flex-shrink:0;margin-top:1px;}
+.role-think{background:rgba(196,125,10,0.15);color:var(--amber);}
+.role-act{background:rgba(45,107,228,0.15);color:var(--accent);}
+.role-obs{background:rgba(26,138,82,0.15);color:var(--green);}
+.role-answer{background:rgba(0,63,45,0.15);color:var(--cbre);}
+.trace-text{color:#3a4050;line-height:1.5;font-size:12px;}
+/* CBRE BOX */
+.cbre-box{background:var(--cbre);border-radius:12px;padding:20px 24px;margin:20px 0;}
+.cbre-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cbre-accent);margin-bottom:8px;}
+.cbre-box h4{font-size:16px;font-weight:700;color:white;margin-bottom:12px;}
+.cbre-example-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:560px){.cbre-example-grid{grid-template-columns:1fr;}}
+.cbre-example{background:rgba(255,255,255,0.07);border-radius:8px;padding:12px;}
+.ce-icon{font-size:20px;margin-bottom:4px;display:block;}
+.ce-title{font-size:12px;font-weight:700;color:var(--cbre-accent);margin-bottom:3px;}
+.ce-desc{font-size:12px;color:#a8d5c2;line-height:1.5;}
+/* STEP PILLS */
+.step-pills{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap;}
+.sp{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;background:var(--surface2);color:var(--muted);border:1px solid var(--border);transition:all 0.2s;}
+.sp.done{background:#f0fdf4;color:var(--green);border-color:var(--green);}
+.sp.active{background:#eff6ff;color:var(--accent);border-color:var(--accent);}
+/* RISK GRID */
+.risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;}
+@media(max-width:560px){.risk-grid{grid-template-columns:1fr;}}
+.risk-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.risk-card h4{font-size:13px;font-weight:700;margin-bottom:5px;}
+.risk-card p{font-size:13px;color:var(--muted);line-height:1.5;}
+/* QUIZ */
+.quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;}
+.q-text{font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.5;}
+.q-options{display:flex;flex-direction:column;gap:8px;}
+.q-opt{padding:11px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--border);font-size:14px;background:var(--surface2);transition:all 0.15s;text-align:left;font-family:var(--sans);color:var(--text);}
+.q-opt:hover:not(:disabled){border-color:var(--accent);background:#eff6ff;}
+.q-opt.correct{background:#f0fdf4;border-color:var(--green);color:#166534;font-weight:600;}
+.q-opt.wrong{background:#fef2f2;border-color:var(--red);color:#991b1b;}
+.q-opt.reveal{opacity:0.4;}
+.q-feedback{margin-top:10px;font-size:13px;line-height:1.6;padding:10px 14px;border-radius:6px;display:none;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:#f0fdf4;color:#166534;}
+.q-feedback.no{background:#fef2f2;color:#991b1b;}
+.quiz-score{text-align:center;padding:32px;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:none;}
+.score-num{font-size:64px;font-weight:800;font-family:var(--mono);color:var(--accent);}
+.score-msg{font-size:15px;color:var(--muted);margin-top:12px;line-height:1.7;}
+.gloss-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+@media(max-width:560px){.gloss-grid{grid-template-columns:1fr;}}
+.gloss-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.gloss-term{font-size:12px;font-weight:700;font-family:var(--mono);color:var(--accent);margin-bottom:4px;}
+.gloss-def{font-size:13px;color:var(--muted);line-height:1.5;}
+.btn{padding:9px 18px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;border:none;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--accent);color:white;}
+.btn-primary:hover{background:#1a50c0;}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--border);}
+.next-day{background:var(--cbre);border-radius:12px;padding:22px 24px;display:flex;align-items:center;gap:20px;margin-top:40px;flex-wrap:wrap;}
+.nd-left{flex:1;min-width:200px;}
+.nd-label{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:5px;}
+.nd-title{font-size:18px;font-weight:700;color:white;}
+.nd-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-top:3px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner{width:14px;height:14px;border:2px solid rgba(45,107,228,0.3);border-top-color:var(--accent);border-radius:50%;animation:spin 0.6s linear infinite;display:inline-block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+.fade-in{animation:fadeIn 0.3s ease;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="day-pill">DAY 14</span>
+  <span class="topbar-title">Agentic AI & Tool Use</span>
+  <span class="topbar-sub">Week 2 · How AI Works</span>
+</div>
+<nav>
+  <button class="tab active" onclick="show('learn')">📖 Learn</button>
+  <button class="tab" onclick="show('loop')">🔄 Think-Act Loop</button>
+  <button class="tab" onclick="show('demo')">🎮 Live Demo</button>
+  <button class="tab" onclick="show('quiz')">⚡ Quiz</button>
+  <button class="tab" onclick="show('glossary')">📚 Glossary</button>
+</nav>
+
+<!-- LEARN -->
+<div id="page-learn" class="page active">
+  <div class="hero">
+    <div class="hero-badge">Day 14 · Agentic AI</div>
+    <h1>AI that doesn't<br>just answer — it <span>acts</span></h1>
+    <p>An agent is given a goal and figures out how to reach it — breaking it into steps, using tools, observing results, and adapting. Like a capable employee, not just a search engine.</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">Chat vs RAG vs Agent</div><div class="divider-line"></div></div>
+
+  <div class="compare-grid">
+    <div class="compare-col chat">
+      <h4>Chat LLM</h4>
+      <ul>
+        <li>One question → one answer</li>
+        <li>No memory between turns</li>
+        <li>No external actions</li>
+        <li>Human drives every step</li>
+        <li>Fast, simple, safe</li>
+      </ul>
+    </div>
+    <div class="compare-col rag">
+      <h4>RAG</h4>
+      <ul>
+        <li>Query → retrieve → answer</li>
+        <li>Reads documents only</li>
+        <li>No write actions</li>
+        <li>Single-turn</li>
+        <li>Knowledge grounded</li>
+      </ul>
+    </div>
+    <div class="compare-col agent">
+      <h4>Agent ⚡</h4>
+      <ul>
+        <li>Goal → plan → execute</li>
+        <li>Multi-step autonomy</li>
+        <li>Calls real tools & APIs</li>
+        <li>Observes & adapts</li>
+        <li>Can run for minutes/hours</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="highlight-box blue">
+    <span class="hb-icon">🔑</span>
+    <div class="hb-text"><strong>The key distinction is task structure, not data size.</strong> If the path to the answer requires multiple steps, decisions along the way, and real-world actions — that's an agent. If it's retrieve and answer — that's RAG.</div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">The three pillars of agentic AI</div><div class="divider-line"></div></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:20px 0;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:8px">🧠</div>
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:5px">Planning</h3>
+      <p style="font-size:12px;color:var(--muted)">Breaks a goal into subtasks. Decides what to do next based on what happened.</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:8px">🔧</div>
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:5px">Tool Use</h3>
+      <p style="font-size:12px;color:var(--muted)">Calls APIs, searches databases, writes files, sends emails. Real-world actions.</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:8px">🔄</div>
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:5px">Observe & Adapt</h3>
+      <p style="font-size:12px;color:var(--muted)">Reads tool results. Evaluates. Decides next step. The loop that makes agents powerful.</p>
+    </div>
+  </div>
+
+  <div class="cbre-box">
+    <div class="cbre-label">CBRE in Action</div>
+    <h4>What agentic AI could do at CBRE</h4>
+    <div class="cbre-example-grid">
+      <div class="cbre-example">
+        <span class="ce-icon">🏢</span>
+        <div class="ce-title">Deal Research Agent</div>
+        <div class="ce-desc">Given a property address: pulls comps, retrieves market data, checks planning history, drafts investment memo — automatically.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">📄</span>
+        <div class="ce-title">Lease Abstraction Agent</div>
+        <div class="ce-desc">Reads lease PDF → extracts key terms → populates structured database → flags non-standard clauses → notifies legal team.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">📊</span>
+        <div class="ce-title">Portfolio Analysis Agent</div>
+        <div class="ce-desc">Given a portfolio: queries Snowflake, runs analytics, identifies underperformers, generates a board-ready summary report.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">📬</span>
+        <div class="ce-title">Client Onboarding Agent</div>
+        <div class="ce-desc">New client arrives → checks CRM → creates records → drafts welcome email → schedules intro call → assigns broker team.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">Risks to know</div><div class="divider-line"></div></div>
+
+  <div class="risk-grid">
+    <div class="risk-card">
+      <h4 style="color:var(--red)">⚠ Unintended Actions</h4>
+      <p>Agents can take irreversible actions — send emails, delete records. Always require human confirmation for high-stakes steps.</p>
+    </div>
+    <div class="risk-card">
+      <h4 style="color:var(--amber)">⚠ Runaway Loops</h4>
+      <p>Agents can loop indefinitely if stuck. Set maximum step counts and timeouts in production.</p>
+    </div>
+    <div class="risk-card">
+      <h4 style="color:var(--purple)">⚠ Prompt Injection</h4>
+      <p>Malicious content in retrieved documents can hijack agent instructions. Sanitise all external inputs.</p>
+    </div>
+    <div class="risk-card">
+      <h4 style="color:var(--accent)">⚠ Cost Creep</h4>
+      <p>Agents make many LLM calls per task. A single agent run can cost 10–50× a single query. Monitor token usage.</p>
+    </div>
+  </div>
+
+  <div class="highlight-box green">
+    <span class="hb-icon">🔗</span>
+    <div class="hb-text"><strong>RAG + Agents = the real combination.</strong> Most production agents use RAG as one of their tools — the agent decides when to search the knowledge base, what to search for, and how to combine retrieved knowledge with other tool outputs. RAG is the agent's memory. The agent is the mind that knows how to use it.</div>
+  </div>
+
+  <div class="next-day">
+    <div class="nd-left">
+      <div class="nd-label">Up next · Day 15</div>
+      <div class="nd-title">Prompt Engineering</div>
+      <div class="nd-sub">The skill that unlocks AI's full potential</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOOP -->
+<div id="page-loop" class="page">
+  <div class="hero">
+    <div class="hero-badge">Architecture</div>
+    <h1>The Think–Act<br><span style="color:var(--accent)">Loop</span></h1>
+    <p>Every agent runs the same core cycle. Click each node — then explore the tools an agent can use.</p>
+  </div>
+
+  <div class="loop-container">
+    <div class="loop-ring">
+      <svg class="loop-svg" viewBox="0 0 260 260">
+        <defs>
+          <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#dde2ea"/>
+          </marker>
+        </defs>
+        <path d="M 155,40 A 100 100 0 0 1 220,110" stroke="#dde2ea" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+        <path d="M 220,150 A 100 100 0 0 1 150,220" stroke="#dde2ea" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+        <path d="M 110,220 A 100 100 0 0 1 40,150" stroke="#dde2ea" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+        <path d="M 40,110 A 100 100 0 0 1 110,40" stroke="#dde2ea" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+      </svg>
+      <div class="loop-center">🤖</div>
+      <div class="loop-node n-observe" onclick="showNode('observe')"><span class="n-icon">👁</span>Observe</div>
+      <div class="loop-node n-think" onclick="showNode('think')"><span class="n-icon">🧠</span>Think</div>
+      <div class="loop-node n-act" onclick="showNode('act')"><span class="n-icon">⚡</span>Act</div>
+      <div class="loop-node n-reflect" onclick="showNode('reflect')"><span class="n-icon">🔄</span>Reflect</div>
+    </div>
+
+    <div class="loop-explain" id="loop-explain">
+      <h4 style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--accent)">Select a node</h4>
+      <p style="font-size:13px;color:var(--muted)">Click any step in the loop to learn what the agent does there.</p>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">Tools the agent can call — click each</div><div class="divider-line"></div></div>
+
+  <div class="tools-grid" id="tools-grid"></div>
+  <div class="tool-explain" id="tool-explain"></div>
+</div>
+
+<!-- DEMO -->
+<div id="page-demo" class="page">
+  <div class="hero">
+    <div class="hero-badge">Live Demo</div>
+    <h1>Watch an agent<br><span style="color:var(--accent)">think</span></h1>
+    <p>Give the agent a CBRE goal. Watch it reason step-by-step, decide which tools to use, and arrive at an answer — transparently.</p>
+  </div>
+
+  <div class="step-pills">
+    <div class="sp" id="sp1">1 · Goal Set</div>
+    <div class="sp" id="sp2">2 · Planning</div>
+    <div class="sp" id="sp3">3 · Tool Calls</div>
+    <div class="sp" id="sp4">4 · Answer</div>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0;">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Try a CBRE goal — or write your own:</p>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
+      <button class="btn btn-ghost" style="font-size:12px;text-align:left;padding:8px 12px" onclick="setGoal(this)">Research the pros and cons of RAG vs fine-tuning for a CBRE lease abstraction tool, then recommend which approach to use</button>
+      <button class="btn btn-ghost" style="font-size:12px;text-align:left;padding:8px 12px" onclick="setGoal(this)">Write a 3-step onboarding plan for a new CBRE data analyst joining the EDP team, formatted as a checklist</button>
+      <button class="btn btn-ghost" style="font-size:12px;text-align:left;padding:8px 12px" onclick="setGoal(this)">Compare agentic AI and RAG for a CBRE use case, identify which is harder to implement, and explain why to a non-technical executive</button>
+    </div>
+    <textarea id="goal-input" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:14px;padding:10px;resize:none;outline:none;" rows="3" placeholder="Or type your own CBRE goal..."></textarea>
+    <button class="btn btn-primary" style="margin-top:12px;width:100%" onclick="runAgent()" id="run-btn">
+      <span id="run-label">Run Agent</span>
+    </button>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:16px 0;">
+    <div style="background:var(--surface2);padding:10px 16px;font-size:12px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;">
+      🧠 Agent Trace <span style="font-family:var(--mono);font-size:11px;color:var(--accent)" id="step-count">—</span>
+    </div>
+    <div style="padding:14px;">
+      <div class="trace-container" id="trace-box">
+        <div style="color:var(--muted);font-size:12px;padding:8px 0">Agent reasoning will appear here…</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+    <div style="background:var(--surface2);padding:10px 16px;font-size:12px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border);">✅ Final Answer</div>
+    <div style="padding:16px;">
+      <div style="font-size:14px;color:var(--text);line-height:1.75;min-height:80px;white-space:pre-wrap;" id="final-answer"><span style="color:var(--muted);font-style:italic">The agent's final answer will appear here.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <div class="hero-badge">Knowledge Check</div>
+    <h1>Test<br><span style="color:var(--accent)">yourself</span></h1>
+    <p>5 questions — agents, tools, and when to use them at CBRE.</p>
+  </div>
+  <div id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <div class="score-num" id="score-num"></div>
+    <div style="font-size:14px;color:var(--muted);margin-top:4px">out of 5</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="btn btn-ghost" style="margin-top:20px" onclick="resetQuiz()">↺ Try again</button>
+  </div>
+</div>
+
+<!-- GLOSSARY -->
+<div id="page-glossary" class="page">
+  <div class="hero">
+    <div class="hero-badge">Your Vocabulary</div>
+    <h1>Day 14<br><span style="color:var(--accent)">Key Terms</span></h1>
+    <p>10 agentic AI terms. Week 2 is now complete! 🎉</p>
+  </div>
+  <div class="gloss-grid" id="gloss-grid"></div>
+  <div class="highlight-box green" style="margin-top:24px">
+    <span class="hb-icon">🏆</span>
+    <div class="hb-text"><strong>Week 2 complete!</strong> You now understand the full technical stack — from tokens and transformers to RAG and agents. Week 3 is where we apply all of this: prompt engineering, AI in the enterprise, ethics, tools, and product design.</div>
+  </div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// LOOP
+const nodeData={
+  observe:{title:'Observe',text:'The agent receives its current context: the original goal, history of steps taken, and the output of the most recent tool call. CBRE example: "I\'ve retrieved 3 comparable transactions and 2 market reports. The user asked for an investment memo. I have enough context to draft the executive summary."'},
+  think:{title:'Think (Reason)',text:'Before acting, the agent generates a chain-of-thought — narrating what it knows, what it still needs, and what it plans to do next. CBRE example: "I have the comps data but I\'m missing the planning history. I should call the planning_lookup tool before drafting the memo."'},
+  act:{title:'Act (Tool Call)',text:'The agent selects a tool and calls it with specific arguments. CBRE example: search_cbre_research("logistics yields Singapore 2024") or query_snowflake("SELECT * FROM transactions WHERE market=\'Canary Wharf\' AND date > \'2023-01-01\'"). Real action in the real world.'},
+  reflect:{title:'Reflect',text:'After receiving the tool\'s output, the agent evaluates: Did this answer the question? Is the result reliable? Do I need more data? Should I try a different approach? CBRE example: "The Snowflake query returned 47 rows. That\'s sufficient for comparables analysis. I can now draft the valuation section."'},
+};
+
+function showNode(id){
+  document.querySelectorAll('.loop-node').forEach(n=>n.classList.remove('active'));
+  document.querySelector('.n-'+id).classList.add('active');
+  const d=nodeData[id];
+  document.getElementById('loop-explain').innerHTML=`<h4 style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--accent)">${d.title}</h4><p style="font-size:13px;color:#3a4050;line-height:1.7">${d.text}</p>`;
+}
+
+// TOOLS
+const tools=[
+  {icon:'🔍',name:'Web Search',desc:'Searches the internet for current information. CBRE use: "What are current cap rates for London Grade A offices?" — returns live market data beyond training cutoff.'},
+  {icon:'💻',name:'Code Executor',desc:'Runs Python, SQL, or R and returns results. CBRE use: query Snowflake for transaction data, run regression analysis, generate charts for a client report.'},
+  {icon:'📁',name:'File System',desc:'Reads and writes files. CBRE use: reads a lease PDF, writes a structured JSON abstract, saves a completed market report to SharePoint.'},
+  {icon:'📧',name:'Email / Calendar',desc:'Sends emails, reads inbox, creates calendar events. CBRE use: drafts client update email, books viewing appointments, sets rent review reminders.'},
+  {icon:'🗄️',name:'Database',desc:'Queries Snowflake, SQL databases, or vector stores. CBRE use: pulls comparable transactions, retrieves client portfolio data, searches the research library.'},
+  {icon:'🌐',name:'Browser',desc:'Navigates websites, fills forms, extracts data. CBRE use: checks planning portal for a property, pulls data from third-party market platforms.'},
+  {icon:'🔗',name:'CBRE APIs',desc:'Calls internal CBRE systems — MIQ, EDP, CRM. CBRE use: creates a new attribute in EDP, updates client record in CRM, triggers a workflow in ServiceNow.'},
+  {icon:'🧠',name:'RAG / Memory',desc:'Searches the vector knowledge base for relevant documents. CBRE use: retrieves matching lease clauses, finds comparable market research, pulls relevant policy sections.'},
+];
+const tg=document.getElementById('tools-grid');
+tools.forEach((t,i)=>{
+  const chip=document.createElement('div');
+  chip.className='tool-chip';
+  chip.innerHTML=`<span class="t-icon">${t.icon}</span><div class="t-name">${t.name}</div>`;
+  chip.onclick=()=>{
+    document.querySelectorAll('.tool-chip').forEach(c=>c.classList.remove('selected'));
+    chip.classList.add('selected');
+    const te=document.getElementById('tool-explain');
+    te.textContent=t.desc;
+    te.classList.add('show');
+  };
+  tg.appendChild(chip);
+});
+
+// DEMO
+function setGoal(btn){document.getElementById('goal-input').value=btn.textContent.trim();}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+function addTraceLine(role,text){
+  const box=document.getElementById('trace-box');
+  if(box.children.length===1&&box.children[0].style.color==='var(--muted)'){box.innerHTML='';}
+  const line=document.createElement('div');
+  line.className='trace-line fade-in';
+  line.innerHTML=`<span class="trace-role role-${role}">${role.toUpperCase()}</span><span class="trace-text">${text}</span>`;
+  box.appendChild(line);
+  box.scrollTop=box.scrollHeight;
+  document.getElementById('step-count').textContent=box.querySelectorAll('.trace-line').length+' steps';
+}
+
+function setPill(id,state){document.getElementById(id).className='sp '+state;}
+
+async function runAgent(){
+  const goal=document.getElementById('goal-input').value.trim();
+  if(!goal){alert('Please enter a goal.');return;}
+  const btn=document.getElementById('run-btn');
+  const label=document.getElementById('run-label');
+  btn.disabled=true;
+  label.innerHTML='<span class="spinner"></span> Running…';
+
+  document.getElementById('trace-box').innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px 0">Agent reasoning will appear here…</div>';
+  document.getElementById('final-answer').innerHTML='<span style="color:var(--muted);font-style:italic">Running…</span>';
+  document.getElementById('step-count').textContent='—';
+  ['sp1','sp2','sp3','sp4'].forEach(id=>setPill(id,''));
+
+  setPill('sp1','done');
+  await sleep(200);
+  setPill('sp2','active');
+
+  try{
+    const response=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',max_tokens:1000,
+        system:`You are a transparent agentic AI assistant for CBRE. When given a goal, simulate an agentic reasoning process using this exact XML format:
+
+<think>Your reasoning about what to do next</think>
+<act tool="TOOL_NAME" args="what you're doing">Brief description of the tool call</act>
+<observe>What the tool returned / what you found out</observe>
+
+Repeat the think→act→observe cycle 2-4 times. Use realistic CBRE-relevant tools like: search_cbre_research, query_snowflake, read_lease_document, draft_content, check_market_data, update_crm.
+
+After completing your cycles, end with:
+<answer>Your complete, well-formatted final answer to the goal</answer>
+
+Be concrete and CBRE-specific. Use realistic property, market, and business context.`,
+        messages:[{role:'user',content:`Goal: ${goal}`}]
+      })
+    });
+
+    const data=await response.json();
+    const raw=data.content?.map(b=>b.text||'').join('')||'';
+
+    setPill('sp2','done');
+    setPill('sp3','active');
+
+    const tagRe=/<(think|act|observe|answer)(?:[^>]*)>([\s\S]*?)<\/\1>/gi;
+    let m;
+    const blocks=[];
+    while((m=tagRe.exec(raw))!==null){blocks.push({tag:m[1],content:m[2].trim(),full:m[0]});}
+
+    for(const block of blocks){
+      await sleep(500);
+      if(block.tag==='think') addTraceLine('think',block.content);
+      else if(block.tag==='act'){
+        const tm=block.full.match(/tool="([^"]+)"/);
+        addTraceLine('act',`[${tm?tm[1]:'tool'}] ${block.content}`);
+      }
+      else if(block.tag==='observe') addTraceLine('obs',block.content);
+      else if(block.tag==='answer'){
+        setPill('sp3','done');
+        setPill('sp4','active');
+        await sleep(300);
+        document.getElementById('final-answer').textContent=block.content;
+        setPill('sp4','done');
+      }
+    }
+
+    if(!blocks.find(b=>b.tag==='answer')){
+      setPill('sp3','done');setPill('sp4','active');
+      await sleep(300);
+      document.getElementById('final-answer').textContent=raw.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+      setPill('sp4','done');
+    }
+  }catch(err){
+    document.getElementById('final-answer').textContent='Error: '+err.message;
+  }
+
+  btn.disabled=false;
+  label.textContent='Run Agent';
+}
+
+// QUIZ
+const questions=[
+  {q:"A CBRE team wants to build a system that: reads a property address → queries Snowflake for comparables → retrieves market research → drafts an investment memo → emails it to the client. Which architecture?",
+    opts:["RAG — it retrieves documents and generates an answer","A plain LLM — it can draft memos from its training data","An agent — it takes multiple sequential actions using real tools","Fine-tuning — trained on CBRE investment memos"],
+    correct:2,
+    feedback:"An agent. This is a multi-step workflow that involves real-world actions (querying Snowflake, retrieving documents, drafting content, sending an email). No single retrieval step — the AI plans and executes a sequence of tool calls. RAG would be used as one of the agent's tools (retrieving market research)."},
+  {q:"What makes the ReAct pattern important for agentic AI?",
+    opts:["It makes agents run faster by caching results","It combines Reasoning and Acting — the agent narrates its thinking before each tool call, improving accuracy on complex tasks","It connects agents to React.js front-end interfaces","It is a safety mechanism that prevents agents from taking harmful actions"],
+    correct:1,
+    feedback:"ReAct = Reason + Act. Before each action, the agent generates a chain-of-thought explanation of its reasoning. This scratchpad thinking dramatically improves accuracy on multi-step tasks — the agent is less likely to take wrong turns when it explicitly plans each step."},
+  {q:"CBRE's lease agent is about to send an automated email to 200 clients with updated rent schedules. What design principle should apply?",
+    opts:["Run it automatically — agents are designed for full autonomy","Human-in-the-loop — require a human to review and approve before sending irreversible communications","Increase the agent's context window to handle all 200 clients at once","Use RAG instead — agents shouldn't send emails"],
+    correct:1,
+    feedback:"Human-in-the-loop. Sending 200 client emails is an irreversible, high-stakes action. Well-designed agents pause before irreversible actions and require human confirmation. This is one of the most important safety principles in production agent design."},
+  {q:"An agent is given the goal: 'Find undervalued assets in Tier 2 UK markets.' After 3 tool calls it seems stuck in a loop, calling the same search tool repeatedly. What should the system do?",
+    opts:["Let it continue — it will eventually find the answer","Increase the temperature setting for more creative answers","Trigger the maximum step count limit and surface the partial results to a human","Switch to RAG mode automatically"],
+    correct:2,
+    feedback:"Maximum step count is a critical guardrail. Agents can loop indefinitely if they get stuck — consuming tokens and costs without progress. Production agents should have a step limit (e.g. 20 steps max) and surface partial results with an explanation when the limit is reached."},
+  {q:"How do RAG and agents work together in a CBRE deal research system?",
+    opts:["They can't — RAG and agents are competing architectures","RAG replaces the need for agents since it can retrieve all needed information","The agent orchestrates the workflow and calls RAG as one of its tools when it needs to search the knowledge base","RAG is only used during the agent's training phase"],
+    correct:2,
+    feedback:"RAG is the agent's memory — one of several tools the agent can call. The agent decides when to search (RAG), when to query the database (SQL tool), when to draft content (LLM call), and when to email the result (email tool). RAG and agents are complementary — most production agents use RAG as a component."},
+];
+
+let answers={};
+function buildQuiz(){
+  const c=document.getElementById('quiz-container');
+  c.innerHTML='';answers={};
+  document.getElementById('quiz-score').style.display='none';
+  questions.forEach((q,qi)=>{
+    const div=document.createElement('div');
+    div.className='quiz-q';
+    div.innerHTML=`<div class="q-text">Q${qi+1}. ${q.q}</div><div class="q-options">${q.opts.map((o,oi)=>`<button class="q-opt" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join('')}</div><div class="q-feedback" id="qf${qi}"></div>`;
+    c.appendChild(div);
+  });
+}
+function answer(qi,oi){
+  if(answers[qi]!==undefined)return;
+  answers[qi]=oi;
+  const q=questions[qi],ok=oi===q.correct;
+  q.opts.forEach((_,i)=>{
+    const b=document.getElementById(`q${qi}o${i}`);
+    b.disabled=true;
+    if(i===q.correct)b.classList.add('correct');
+    else if(i===oi&&!ok)b.classList.add('wrong');
+    else b.classList.add('reveal');
+  });
+  const fb=document.getElementById('qf'+qi);
+  fb.textContent=(ok?'✓ ':'✗ ')+q.feedback;
+  fb.className='q-feedback show '+(ok?'ok':'no');
+  if(Object.keys(answers).length===questions.length)setTimeout(showScore,600);
+}
+function showScore(){
+  const score=questions.filter((q,i)=>answers[i]===q.correct).length;
+  const msgs=['Revisit the Learn tab — focus on what makes agents different from RAG and chat.','A couple of gaps — the Loop tab will make the architecture clearer.','Solid! You understand agents. Review what you missed.','Strong — you can design and explain an agentic system. Week 2 complete!','Perfect! You own agentic AI. Week 3 starts now — prompt engineering awaits! 🚀'];
+  document.getElementById('score-num').textContent=score;
+  document.getElementById('score-msg').textContent=msgs[score];
+  document.getElementById('quiz-score').style.display='block';
+  document.getElementById('quiz-score').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetQuiz(){buildQuiz();}
+
+const glossary=[
+  {term:"Agent",def:"An AI system given a goal that plans, uses tools, observes results, and adapts — autonomously completing multi-step tasks."},
+  {term:"ReAct",def:"Reason + Act. The agent narrates its thinking before each action — improving accuracy on complex multi-step tasks."},
+  {term:"Tool Calling",def:"An agent's ability to invoke external functions — databases, APIs, file systems, email — and receive results."},
+  {term:"Orchestrator",def:"The component that manages an agent's loop — deciding when to call tools, when to stop, and when to involve a human."},
+  {term:"Human-in-the-Loop",def:"Requiring human review and approval before irreversible agent actions — essential for production safety."},
+  {term:"Agent Loop",def:"The core cycle: Observe → Think → Act → Reflect → repeat until goal is achieved."},
+  {term:"Planning",def:"Breaking a complex goal into subtasks and deciding which order to tackle them."},
+  {term:"LangChain",def:"A popular open-source framework for building agents and RAG pipelines. Provides pre-built tool connectors and orchestration."},
+  {term:"Multi-Agent",def:"Multiple specialist agents (researcher, writer, analyst) collaborating on a task, coordinated by an orchestrator agent."},
+  {term:"Prompt Injection",def:"Malicious content in external data that tries to hijack an agent's instructions. A key security risk in production agents."},
+];
+const gg=document.getElementById('gloss-grid');
+glossary.forEach(g=>{
+  const d=document.createElement('div');
+  d.className='gloss-item';
+  d.innerHTML=`<div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div>`;
+  gg.appendChild(d);
+});
+
+buildQuiz();
+</script>
+</body>
+</html>
