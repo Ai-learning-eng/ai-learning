@@ -387,10 +387,38 @@ footer strong { color: rgba(255,255,255,0.7); }
 const DONE_KEY = 'cbre_ai30_done';
 
 // Days 1-3 have lesson files; rest are coming soon
+// All 30 lesson files — hosted on GitHub Pages
 const availableFiles = {
-  1: 'https://ai-learning-eng.github.io/ai-learning/day1-what-is-ai.html',
-  2: 'https://ai-learning-eng.github.io/ai-learning/day2-data-fuel-of-ai.html',
-  3: 'https://ai-learning-eng.github.io/ai-learning/day3-how-ml-works.html',
+  1:  'https://ai-learning-eng.github.io/ai-learning/day1-what-is-ai.html',
+  2:  'https://ai-learning-eng.github.io/ai-learning/day2-data-fuel-of-ai.html',
+  3:  'https://ai-learning-eng.github.io/ai-learning/day3-how-ml-works.html',
+  4:  'https://ai-learning-eng.github.io/ai-learning/day4-neural-networks.html',
+  5:  'https://ai-learning-eng.github.io/ai-learning/day5-model-evaluation.html',
+  6:  'https://ai-learning-eng.github.io/ai-learning/day6-types-of-models.html',
+  7:  'https://ai-learning-eng.github.io/ai-learning/day7-week1-review.html',
+  8:  'https://ai-learning-eng.github.io/ai-learning/day8-tokenisation-embeddings.html',
+  9:  'https://ai-learning-eng.github.io/ai-learning/day9-transformers-attention.html',
+  10: 'https://ai-learning-eng.github.io/ai-learning/day10-llms.html',
+  11: 'https://ai-learning-eng.github.io/ai-learning/day11-inference-deployment.html',
+  12: 'https://ai-learning-eng.github.io/ai-learning/day12-multimodal-ai.html',
+  13: 'https://ai-learning-eng.github.io/ai-learning/day13-rag.html',
+  14: 'https://ai-learning-eng.github.io/ai-learning/day14-agentic-ai.html',
+  15: 'https://ai-learning-eng.github.io/ai-learning/day15-prompt-engineering.html',
+  16: 'https://ai-learning-eng.github.io/ai-learning/day16-ai-enterprise.html',
+  17: 'https://ai-learning-eng.github.io/ai-learning/day17-ai-safety.html',
+  18: 'https://ai-learning-eng.github.io/ai-learning/day18-ai-ethics.html',
+  19: 'https://ai-learning-eng.github.io/ai-learning/day19-ai-tools.html',
+  20: 'https://ai-learning-eng.github.io/ai-learning/day20-ai-product-design.html',
+  21: 'https://ai-learning-eng.github.io/ai-learning/day21-week3-review.html',
+  22: 'https://ai-learning-eng.github.io/ai-learning/day22-ai-career-map.html',
+  23: 'https://ai-learning-eng.github.io/ai-learning/day23-ai-hiring.html',
+  24: 'https://ai-learning-eng.github.io/ai-learning/day24-building-nocode.html',
+  25: 'https://ai-learning-eng.github.io/ai-learning/day25-python-basics.html',
+  26: 'https://ai-learning-eng.github.io/ai-learning/day26-first-ai-project.html',
+  27: 'https://ai-learning-eng.github.io/ai-learning/day27-ai-community.html',
+  28: 'https://ai-learning-eng.github.io/ai-learning/day28-week4-review.html',
+  29: 'https://ai-learning-eng.github.io/ai-learning/day29-ai-future.html',
+  30: 'https://ai-learning-eng.github.io/ai-learning/day30-ai-identity.html',
 };
 
 const curriculum = [
@@ -455,9 +483,14 @@ function saveDone() {
 function getWeekDone(w) { return curriculum.filter(d => d.week === w && DONE_SET.has(d.day)).length; }
 function getWeekTotal(w){ return curriculum.filter(d => d.week === w).length; }
 
-function isAvailable(day) { return day in availableFiles; }
+function isAvailable(day) {
+  if (day === 1) return day in availableFiles;
+  return (day in availableFiles) && DONE_SET.has(day - 1);
+}
+function isUnlockable(day) {
+  return (day in availableFiles) && day > 1 && !DONE_SET.has(day - 1);
+}
 function isToday(day) {
-  // "Today" = first available uncompleted day
   for (const d of curriculum) {
     if (isAvailable(d.day) && !DONE_SET.has(d.day)) return d.day === day;
   }
@@ -491,23 +524,29 @@ function render() {
 
     const grid = block.querySelector(`#grid-w${w}`);
     weekDays.forEach(d => {
-      const avail = isAvailable(d.day);
-      const done  = DONE_SET.has(d.day);
-      const today = isToday(d.day);
+      const avail      = isAvailable(d.day);
+      const done       = DONE_SET.has(d.day);
+      const today      = isToday(d.day);
+      const gated      = isUnlockable(d.day); // file exists but prev day not done
+      const noFile     = !(d.day in availableFiles); // lesson not built yet
 
       const card = document.createElement('div');
-      card.className = 'day-card' + (done ? ' completed' : '') + (!avail && !done ? ' locked' : '') + (today ? ' today' : '');
-      card.onclick = avail || done ? () => openModal(d.day) : null;
+      card.className = 'day-card' +
+        (done ? ' completed' : '') +
+        (!avail && !done ? ' locked' : '') +
+        (today ? ' today' : '');
+      card.onclick = (avail || done) ? () => openModal(d.day) : null;
 
-      const statusIcon = done ? '<div class="card-status done">✓</div>' :
+      const statusIcon = done  ? '<div class="card-status done">✓</div>' :
                          today ? '<div class="card-status today-dot"></div>' :
                          avail ? '<div class="card-status"></div>' :
-                         '<div class="card-status locked-dot"></div>';
+                                 '<div class="card-status locked-dot"></div>';
 
-      const badge = done  ? '' :
-                    today ? '<span class="open-badge">TODAY</span>' :
-                    avail ? '<span class="open-badge">OPEN</span>' :
-                    '<span class="coming-badge">Coming soon</span>';
+      const badge = done   ? '' :
+                    today  ? '<span class="open-badge">TODAY</span>' :
+                    avail  ? '<span class="open-badge">OPEN</span>' :
+                    gated  ? `<span class="coming-badge">🔒 Complete Day ${d.day - 1} first</span>` :
+                             '<span class="coming-badge">Coming soon</span>';
 
       const todayBadge = today ? '<div class="today-badge">START HERE</div>' : '';
 
@@ -549,6 +588,7 @@ function openModal(dayNum) {
   currentModal = d;
   const avail = isAvailable(dayNum);
   const done  = DONE_SET.has(dayNum);
+  const gated = isUnlockable(dayNum);
 
   document.getElementById('m-day-label').textContent = `Day ${d.day} · Week ${d.week}: ${weekMeta[d.week].title}`;
   document.getElementById('m-emoji').textContent = d.emoji;
@@ -565,10 +605,13 @@ function openModal(dayNum) {
     const openBtn = document.createElement('button');
     openBtn.className = 'btn btn-open';
     openBtn.textContent = '📖 Open lesson';
-    openBtn.onclick = () => {
-      window.open(availableFiles[dayNum], '_blank');
-    };
+    openBtn.onclick = () => { window.open(availableFiles[dayNum], '_blank'); };
     actions.appendChild(openBtn);
+  } else if (gated) {
+    const lockedMsg = document.createElement('div');
+    lockedMsg.style.cssText = 'width:100%;background:#fef9ed;border:1px solid #f0d070;border-radius:8px;padding:12px 16px;font-size:13px;color:#78450a;line-height:1.6;';
+    lockedMsg.innerHTML = `🔒 <strong>Complete Day ${dayNum - 1} first</strong> to unlock this lesson. This keeps your learning sequential and makes sure each concept builds on the last.`;
+    actions.appendChild(lockedMsg);
   }
 
   const markBtn = document.createElement('button');
