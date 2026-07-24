@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 · Data: The Fuel of AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --surface2: #f1efe9;
+  --border: #e3e0d8;
+  --text: #1c1b18;
+  --muted: #7a7568;
+  --accent: #c26a1a;
+  --accent2: #1a7a4a;
+  --sky: #1a5fa8;
+  --red: #b03a2e;
+  --purple: #6b3fa0;
+  --serif: 'Lora', Georgia, serif;
+  --sans: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+
+.topbar {
+  background: var(--text); color: #fafaf8;
+  padding: 10px 28px; display: flex; align-items: center; gap: 12px; font-size: 13px;
+}
+.topbar .day-pill {
+  background: var(--accent); color: white;
+  padding: 2px 10px; border-radius: 3px; font-size: 11px; font-weight: 700;
+  font-family: var(--mono); letter-spacing: 0.5px;
+}
+.topbar .title { font-weight: 500; opacity: 0.85; }
+.topbar .week-tag { margin-left: auto; opacity: 0.5; font-size: 11px; }
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--surface); border-bottom: 2px solid var(--border);
+  padding: 0 28px; display: flex; gap: 0;
+}
+.tab {
+  padding: 14px 18px; cursor: pointer; font-size: 13px; font-weight: 500;
+  color: var(--muted); border: none; background: transparent;
+  font-family: var(--sans); border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: all 0.15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+.page { display: none; max-width: 760px; margin: 0 auto; padding: 48px 28px 80px; }
+.page.active { display: block; }
+
+h1 { font-family: var(--serif); font-size: 36px; font-weight: 700; line-height: 1.15; letter-spacing: -0.3px; }
+h2 { font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 14px; }
+p { font-size: 15px; color: #3a3830; line-height: 1.8; }
+hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+.hero { padding: 16px 0 36px; }
+.hero .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+.hero .subtitle { font-size: 17px; color: var(--muted); margin-top: 12px; line-height: 1.7; font-style: italic; font-family: var(--serif); }
+.hero .time-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 12px; font-size: 12px; color: var(--muted); margin-top: 16px;
+}
+
+.callout {
+  border-left: 3px solid var(--accent);
+  background: #fef3e2; border-radius: 0 8px 8px 0; padding: 16px 20px; margin: 20px 0;
+}
+.callout.green { border-left-color: var(--accent2); background: #edfaf3; }
+.callout.blue  { border-left-color: var(--sky); background: #eff6ff; }
+.callout.red   { border-left-color: var(--red); background: #fef2f2; }
+.callout p { font-size: 14px; line-height: 1.75; }
+.callout.green p { color: #14532d; }
+.callout.blue p  { color: #1e3a5f; }
+.callout.red p   { color: #7f1d1d; }
+.callout p strong { font-weight: 700; }
+
+/* DATA TYPE CARDS */
+.dtype-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+@media (max-width: 560px) { .dtype-grid { grid-template-columns: 1fr; } }
+.dtype-card {
+  border-radius: 10px; padding: 18px; border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.2s; background: var(--surface);
+}
+.dtype-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+.dtype-card.selected { border-color: var(--accent); background: #fef9f0; }
+.dtype-card .dt-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+.dtype-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.dtype-card p { font-size: 13px; color: var(--muted); }
+.dtype-detail {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 18px; margin: 4px 0 16px; font-size: 14px; color: #3a3830; line-height: 1.75;
+  display: none;
+}
+.dtype-detail.show { display: block; }
+
+/* DATA PIPELINE VIZ */
+.pipeline {
+  display: flex; align-items: stretch; gap: 0; margin: 24px 0; overflow-x: auto;
+}
+.pipe-step {
+  flex: 1; min-width: 110px; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px 12px; text-align: center; position: relative;
+  cursor: pointer; transition: all 0.2s;
+}
+.pipe-step:hover, .pipe-step.lit { background: #fef3e2; border-color: var(--accent); }
+.pipe-step .p-icon { font-size: 24px; margin-bottom: 6px; display: block; }
+.pipe-step .p-name { font-size: 12px; font-weight: 700; }
+.pipe-step .p-sub  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.pipe-arrow { display: flex; align-items: center; padding: 0 4px; color: var(--border); font-size: 16px; flex-shrink: 0; }
+.pipe-explain {
+  background: var(--surface); border: 1px solid var(--accent);
+  border-radius: 10px; padding: 16px 20px; margin: 8px 0 20px;
+  font-size: 14px; color: #3a3830; line-height: 1.75; display: none;
+}
+.pipe-explain.show { display: block; }
+
+/* BIAS INTERACTIVE */
+.bias-scenario {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 20px; margin-bottom: 14px;
+}
+.bias-scenario h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.bias-scenario p { font-size: 13px; margin-bottom: 14px; }
+.bias-q { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+.bias-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.bias-opt {
+  padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
+  border: 1px solid var(--border); background: var(--surface2);
+  font-family: var(--sans); transition: all 0.15s; color: var(--text);
+}
+.bias-opt:hover:not(:disabled) { border-color: var(--accent); }
+.bias-opt.correct { background: #edfaf3; border-color: var(--accent2); color: #14532d; font-weight: 600; }
+.bias-opt.wrong   { background: #fef2f2; border-color: var(--red); color: #7f1d1d; }
+.bias-reveal { margin-top: 12px; font-size: 13px; line-height: 1.7; padding: 10px 14px; border-radius: 6px; display: none; }
+.bias-reveal.show { display: block; }
+.bias-reveal.ok { background: #edfaf3; color: #14532d; }
+.bias-reveal.no { background: #fef2f2; color: #7f1d1d; }
+
+/* DATA QUALITY METER */
+.quality-demo {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 24px; margin: 20px 0;
+}
+.quality-demo h4 { font-size: 14px; font-weight: 700; margin-bottom: 16px; }
+.q-factor { margin-bottom: 18px; }
+.q-factor-label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 600; margin-bottom: 6px;
+}
+.q-slider { width: 100%; cursor: pointer; accent-color: var(--accent); }
+.q-bar-wrap { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.q-bar { height: 100%; border-radius: 4px; transition: width 0.3s, background 0.3s; }
+.q-result {
+  background: var(--surface2); border-radius: 8px; padding: 14px; margin-top: 16px;
+  text-align: center;
+}
+.q-result .q-score { font-size: 32px; font-weight: 700; font-family: var(--serif); }
+.q-result .q-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* QUIZ */
+.quiz-q { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+.q-text { font-size: 15px; font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
+.q-options { display: flex; flex-direction: column; gap: 8px; }
+.q-opt {
+  padding: 11px 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border); font-size: 14px; background: var(--surface2);
+  transition: all 0.15s; text-align: left; font-family: var(--sans); color: var(--text);
+}
+.q-opt:hover:not(:disabled) { border-color: var(--accent); background: #fef9f0; }
+.q-opt.correct { background: #edfaf3; border-color: var(--accent2); color: #14532d; font-weight: 600; }
+.q-opt.wrong   { background: #fef2f2; border-color: var(--red); color: #7f1d1d; }
+.q-opt.reveal  { opacity: 0.45; }
+.q-feedback { margin-top: 10px; font-size: 13px; line-height: 1.6; padding: 10px 14px; border-radius: 6px; display: none; }
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: #edfaf3; color: #14532d; }
+.q-feedback.no { background: #fef2f2; color: #7f1d1d; }
+
+.quiz-score {
+  text-align: center; padding: 28px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; display: none;
+}
+.score-num { font-family: var(--serif); font-size: 52px; font-weight: 700; color: var(--accent); }
+.score-msg { font-size: 15px; margin-top: 14px; color: #3a3830; line-height: 1.7; }
+
+/* GLOSSARY */
+.gloss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+@media (max-width: 560px) { .gloss-grid { grid-template-columns: 1fr; } }
+.gloss-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+.gloss-term { font-size: 12px; font-weight: 700; font-family: var(--mono); color: var(--accent); margin-bottom: 4px; }
+.gloss-def  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* CBRE BOX */
+.cbre-box {
+  background: #003f2d; color: #e8f5f0; border-radius: 10px; padding: 22px; margin: 24px 0;
+}
+.cbre-box .cbre-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #6eb89a; margin-bottom: 8px; }
+.cbre-box h2 { font-family: var(--serif); color: #e8f5f0; font-size: 18px; margin-bottom: 8px; }
+.cbre-box p { color: #a8d5c2; font-size: 14px; line-height: 1.75; }
+.cbre-box ul { list-style: none; margin-top: 10px; }
+.cbre-box ul li { font-size: 14px; color: #a8d5c2; padding: 3px 0; }
+.cbre-box ul li::before { content: "→ "; color: #6eb89a; }
+
+/* NEXT */
+.next-day {
+  background: var(--text); color: #fafaf8; border-radius: 12px; padding: 24px;
+  display: flex; align-items: center; gap: 20px; margin-top: 40px; flex-wrap: wrap;
+}
+.nd-left { flex: 1; min-width: 200px; }
+.nd-label { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #7a9bb5; margin-bottom: 6px; }
+.nd-title { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.nd-sub { font-size: 13px; color: #9a9588; margin-top: 4px; }
+.nd-btn {
+  background: white; color: var(--text); padding: 10px 20px; border-radius: 8px;
+  font-size: 13px; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; font-family: var(--sans);
+}
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 8px; cursor: pointer; font-family: var(--sans); font-size: 14px; font-weight: 600; border: none; transition: all 0.15s; }
+.btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--border); }
+
+/* BADGE */
+.badge { display: inline-block; padding: 2px 9px; border-radius: 3px; font-size: 11px; font-weight: 700; font-family: var(--mono); }
+.b-amber  { background: rgba(194,106,26,0.12); color: var(--accent); }
+.b-green  { background: rgba(26,122,74,0.12); color: var(--accent2); }
+.b-blue   { background: rgba(26,95,168,0.12); color: var(--sky); }
+.b-red    { background: rgba(176,58,46,0.12); color: var(--red); }
+.tag-row  { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="day-pill">DAY 2</span>
+  <span class="title">Data: The Fuel of AI</span>
+  <span class="week-tag">Week 1 · Foundations</span>
+</div>
+
+<nav>
+  <button class="tab active" onclick="show('lesson')">📖 Lesson</button>
+  <button class="tab" onclick="show('interactive')">🔬 Interactive</button>
+  <button class="tab" onclick="show('quiz')">🧠 Quiz</button>
+  <button class="tab" onclick="show('glossary')">📚 Glossary</button>
+</nav>
+
+<!-- ===== LESSON ===== -->
+<div id="page-lesson" class="page active">
+  <div class="hero">
+    <div class="eyebrow">Day 2 · Week 1: Foundations</div>
+    <h1>Data: the fuel of AI</h1>
+    <p class="subtitle">The algorithm is almost never the bottleneck. The data almost always is.</p>
+    <div class="time-tag">⏱ 20–30 min · 5 key concepts</div>
+  </div>
+
+  <div class="tag-row">
+    <span class="badge b-amber">Structured vs Unstructured</span>
+    <span class="badge b-green">Training Data</span>
+    <span class="badge b-blue">Data Labelling</span>
+    <span class="badge b-red">Bias</span>
+  </div>
+
+  <hr>
+  <h3>The most important insight in AI</h3>
+  <h2>"Better data beats a better algorithm — almost every time"</h2>
+  <p>This is one of the most consistently proven findings in applied machine learning. You can take a mediocre model trained on excellent, diverse, well-labelled data and outperform a sophisticated model trained on messy, biased, or insufficient data. Data quality is the primary lever most organisations underestimate.</p>
+
+  <div class="callout">
+    <p><strong>Andrew Ng</strong>, one of the most influential AI researchers alive, spent years advocating for a "data-centric AI" movement — shifting focus from tuning models to improving datasets. If the person who built Google Brain and DeepLearning.ai says data matters more than models, it's worth internalising.</p>
+  </div>
+
+  <hr>
+  <h3>Two fundamental types of data</h3>
+  <p style="margin-bottom:16px">Click each type to see what it means and how AI uses it.</p>
+
+  <div class="dtype-grid">
+    <div class="dtype-card" onclick="toggleType('structured')">
+      <span class="dt-icon">📊</span>
+      <h4>Structured Data</h4>
+      <p>Organised in rows and columns. Databases, spreadsheets, CSV files.</p>
+    </div>
+    <div class="dtype-card" onclick="toggleType('unstructured')">
+      <span class="dt-icon">📄</span>
+      <h4>Unstructured Data</h4>
+      <p>No fixed format. Text, images, audio, video, PDFs.</p>
+    </div>
+    <div class="dtype-card" onclick="toggleType('semistructured')">
+      <span class="dt-icon">🗂</span>
+      <h4>Semi-structured Data</h4>
+      <p>Has some organisation but not rigid rows/columns. JSON, XML, emails.</p>
+    </div>
+    <div class="dtype-card" onclick="toggleType('synthetic')">
+      <span class="dt-icon">🤖</span>
+      <h4>Synthetic Data</h4>
+      <p>AI-generated data used to train other AI. Growing rapidly in importance.</p>
+    </div>
+  </div>
+  <div class="dtype-detail" id="dt-structured">
+    <strong>Structured data</strong> is the easiest for traditional ML. Think: a spreadsheet of property sales with columns for price, size, location, date. Classic ML models (regression, decision trees) thrive on this. Most enterprise databases are structured. <em>CBRE example: property transaction records, lease terms, client records in CRM.</em>
+  </div>
+  <div class="dtype-detail" id="dt-unstructured">
+    <strong>Unstructured data</strong> is where 80%+ of the world's data lives — and where deep learning and LLMs shine. Processing a lease PDF, analysing a site photo, transcribing a client call — all unstructured. LLMs were specifically built to handle this. <em>CBRE example: lease documents, market research reports, client emails, property photos.</em>
+  </div>
+  <div class="dtype-detail" id="dt-semistructured">
+    <strong>Semi-structured data</strong> sits in the middle. An email has a consistent structure (To, From, Subject, Body) but the body itself is free-form text. JSON from an API has keys and values but flexible content. Most real-world data pipelines handle semi-structured data. <em>CBRE example: property listings data from APIs, structured sections of lease abstracts.</em>
+  </div>
+  <div class="dtype-detail" id="dt-synthetic">
+    <strong>Synthetic data</strong> is data generated by AI to train AI — a growing trend. When real data is scarce, private, or legally restricted, companies generate synthetic equivalents. Anthropic, OpenAI and others use synthetic data extensively in training. Benefit: infinite supply. Risk: if the generator has biases, the synthetic data inherits them.
+  </div>
+
+  <hr>
+  <h3>What "training data" actually is</h3>
+  <h2>The dataset a model learns from — and why it defines the model's ceiling</h2>
+  <p>Training data is the collection of examples a model learns from. For an LLM like Claude, this is hundreds of billions of words from the internet, books, and code. For a property valuation model, it might be 10 years of transaction records. The model cannot know things that weren't in its training data — and it will reflect every pattern, bias, and gap in that data.</p>
+
+  <div class="callout blue" style="margin-top:18px">
+    <p><strong>Analogy that works:</strong> Training data is to an AI model what childhood education and experience is to a person. A person raised in one country with one set of books will have very different knowledge and assumptions than someone raised elsewhere. The model "knows" exactly what it was trained on — no more, no less.</p>
+  </div>
+
+  <hr>
+  <h3>The data pipeline — how raw data becomes a model</h3>
+  <p style="margin-bottom:16px">Click each stage to understand what happens there.</p>
+
+  <div class="pipeline">
+    <div class="pipe-step" onclick="showPipe(0)">
+      <span class="p-icon">🗃</span>
+      <div class="p-name">Collect</div>
+      <div class="p-sub">Raw data in</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" onclick="showPipe(1)">
+      <span class="p-icon">🧹</span>
+      <div class="p-name">Clean</div>
+      <div class="p-sub">Remove noise</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" onclick="showPipe(2)">
+      <span class="p-icon">🏷</span>
+      <div class="p-name">Label</div>
+      <div class="p-sub">Humans annotate</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" onclick="showPipe(3)">
+      <span class="p-icon">✂️</span>
+      <div class="p-name">Split</div>
+      <div class="p-sub">Train/val/test</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" onclick="showPipe(4)">
+      <span class="p-icon">🎓</span>
+      <div class="p-name">Train</div>
+      <div class="p-sub">Model learns</div>
+    </div>
+  </div>
+  <div class="pipe-explain" id="pipe-explain"></div>
+
+  <hr>
+  <h3>Data labelling — the hidden human labour of AI</h3>
+  <h2>Someone has to tell the model what "correct" looks like</h2>
+  <p>For supervised learning (the most common type), every training example needs a label — the right answer the model should learn to produce. An image classifier needs humans to label thousands of images as "cat" or "not cat." A spam filter needs humans to mark emails as spam or not. A sentiment model needs humans to rate text as positive, negative, or neutral.</p>
+
+  <div class="callout red" style="margin-top:18px">
+    <p><strong>The uncomfortable truth:</strong> Behind most AI products is an enormous amount of low-paid human annotation work — often outsourced globally. The "magic" of AI rests on a foundation of human labour that rarely gets acknowledged. This matters both ethically and practically: label quality directly determines model quality.</p>
+  </div>
+
+  <hr>
+  <h3>Data bias — the most consequential data problem</h3>
+  <h2>AI learns and amplifies whatever patterns are in the data — including unfair ones</h2>
+  <p>Bias enters training data in multiple ways: historical human decisions encoded as "ground truth," unrepresentative samples, measurement errors, or selection effects. The model doesn't know the data is biased — it just learns the pattern faithfully.</p>
+
+  <div class="callout red" style="margin-top:14px">
+    <p><strong>Amazon's recruiting AI (2018):</strong> Amazon built an AI to screen CVs. Trained on 10 years of historical hiring data — which reflected a male-dominated industry — the model learned to penalise CVs that included the word "women's" (as in "women's chess club"). It had to be scrapped. The data was biased; the model faithfully learned that bias.</p>
+  </div>
+
+  <div class="callout" style="margin-top:12px">
+    <p><strong>Three types of bias to know:</strong><br><br>
+    <strong>Historical bias</strong> — the data reflects past discrimination (hiring, lending, sentencing).<br>
+    <strong>Representation bias</strong> — some groups are over- or under-represented (facial recognition trained mostly on light-skinned faces).<br>
+    <strong>Measurement bias</strong> — the way data was collected introduces errors (a health model trained on hospital visits misses people who couldn't access healthcare).</p>
+  </div>
+
+  <hr>
+  <div class="cbre-box">
+    <div class="cbre-label">CBRE Connection</div>
+    <h2>CBRE's data is a genuine competitive advantage</h2>
+    <p>CBRE sits on one of the richest real estate datasets in the world — decades of transaction data, lease records, market reports, and client interactions. This is not just a business asset; it is a direct AI asset. Any AI model CBRE builds or fine-tunes on its proprietary data will outperform a generic model. The strategic question isn't "can we use AI?" It's "which of our data assets should we train AI on first?" Key examples:</p>
+    <ul>
+      <li>Transaction data → property valuation models</li>
+      <li>Lease abstracts → lease analysis AI</li>
+      <li>Market reports → competitive intelligence AI</li>
+      <li>Client interaction history → relationship intelligence tools</li>
+    </ul>
+  </div>
+
+  <div class="next-day">
+    <div class="nd-left">
+      <div class="nd-label">Up next · Day 3</div>
+      <div class="nd-title">How Machine Learning Works</div>
+      <div class="nd-sub">Teaching by example, not by rules</div>
+    </div>
+    <button class="nd-btn">See Day 3 →</button>
+  </div>
+</div>
+
+<!-- ===== INTERACTIVE ===== -->
+<div id="page-interactive" class="page">
+  <div class="hero">
+    <div class="eyebrow">Interactive</div>
+    <h1>Data quality & bias</h1>
+    <p class="subtitle">Two hands-on exercises to make the concepts real.</p>
+  </div>
+
+  <h3>Exercise 1 — Data quality simulator</h3>
+  <p style="margin-bottom:18px">Adjust each data quality factor and see how it affects your model's likely performance. This mirrors real trade-offs data teams face.</p>
+
+  <div class="quality-demo">
+    <h4>📊 Property Valuation Model — Data Quality Check</h4>
+
+    <div class="q-factor">
+      <div class="q-factor-label">
+        <span>Volume (number of training records)</span>
+        <span id="vol-val" style="font-family:var(--mono);font-size:12px;color:var(--accent)">50,000</span>
+      </div>
+      <input type="range" class="q-slider" id="vol" min="0" max="100" value="50" oninput="updateQuality()">
+    </div>
+
+    <div class="q-factor">
+      <div class="q-factor-label">
+        <span>Accuracy (correct values, no errors)</span>
+        <span id="acc-val" style="font-family:var(--mono);font-size:12px;color:var(--accent)">50%</span>
+      </div>
+      <input type="range" class="q-slider" id="acc" min="0" max="100" value="50" oninput="updateQuality()">
+    </div>
+
+    <div class="q-factor">
+      <div class="q-factor-label">
+        <span>Diversity (geographic, property type spread)</span>
+        <span id="div-val" style="font-family:var(--mono);font-size:12px;color:var(--accent)">50%</span>
+      </div>
+      <input type="range" class="q-slider" id="div" min="0" max="100" value="50" oninput="updateQuality()">
+    </div>
+
+    <div class="q-factor">
+      <div class="q-factor-label">
+        <span>Recency (how up-to-date the data is)</span>
+        <span id="rec-val" style="font-family:var(--mono);font-size:12px;color:var(--accent)">50%</span>
+      </div>
+      <input type="range" class="q-slider" id="rec" min="0" max="100" value="50" oninput="updateQuality()">
+    </div>
+
+    <div class="q-result">
+      <div class="q-score" id="q-score">C+</div>
+      <div class="q-label" id="q-label">Moderate quality — model will have significant gaps</div>
+    </div>
+  </div>
+
+  <hr>
+  <h3>Exercise 2 — Spot the bias</h3>
+  <p style="margin-bottom:18px">Three real-world scenarios. Identify what type of bias is at play.</p>
+
+  <div id="bias-scenarios"></div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <div class="eyebrow">Knowledge Check</div>
+    <h1>Day 2 Quiz</h1>
+    <p class="subtitle">5 questions on data fundamentals. These come up in real AI conversations.</p>
+  </div>
+  <div id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <div class="score-num" id="score-num"></div>
+    <div style="font-size:15px;color:var(--muted);margin-top:4px">out of 5</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="btn btn-ghost" style="margin-top:20px" onclick="resetQuiz()">Retake Quiz</button>
+  </div>
+</div>
+
+<!-- ===== GLOSSARY ===== -->
+<div id="page-glossary" class="page">
+  <div class="hero">
+    <div class="eyebrow">Your Vocabulary</div>
+    <h1>Day 2 Key Terms</h1>
+    <p class="subtitle">10 terms that belong in every AI-literate professional's vocabulary.</p>
+  </div>
+  <div class="gloss-grid" id="gloss-grid"></div>
+  <div class="callout green" style="margin-top:28px">
+    <p><strong>Running total:</strong> You now own 20 AI terms across Days 1 and 2. After 30 days you'll have a working vocabulary of 150+. That's a real asset.</p>
+  </div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// DATA TYPES
+let openType = null;
+function toggleType(id) {
+  const el = document.getElementById('dt-' + id);
+  document.querySelectorAll('.dtype-detail').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.dtype-card').forEach(c => c.classList.remove('selected'));
+  if (openType !== id) {
+    el.classList.add('show');
+    event.currentTarget.classList.add('selected');
+    openType = id;
+  } else { openType = null; }
+}
+
+// PIPELINE
+const pipeData = [
+  { name: "Collect", desc: "Raw data is gathered from its sources — databases, APIs, web scraping, sensors, user submissions, purchased datasets. This stage is messier than it sounds: data often lives in incompatible formats, multiple systems, or requires legal agreements to access. For CBRE, this might mean pulling transaction data from internal systems, market data from third-party providers, and document data from SharePoint." },
+  { name: "Clean", desc: "Real data is dirty: missing values, duplicate records, inconsistent formatting (is it 'New York', 'NY', or 'new york'?), outliers, and corrupted entries. Data cleaning — sometimes called data wrangling — typically consumes 60–80% of a data scientist's time. The rule of thumb: garbage in, garbage out. No amount of model sophistication recovers from deeply flawed data." },
+  { name: "Label", desc: "For supervised learning, each example needs a target label — the correct answer. This is often done by human annotators. A property image classifier needs humans to label each photo as 'exterior', 'kitchen', 'bedroom', etc. A sentiment model needs humans to rate text tone. Label quality is everything: disagreements between annotators, tired workers, and ambiguous guidelines all introduce noise that degrades the model." },
+  { name: "Split", desc: "The dataset is divided into three parts: Training set (~70–80%) — what the model learns from. Validation set (~10–15%) — used to tune the model during training. Test set (~10–15%) — held completely separate and used only at the end to measure real-world performance. The test set must never be seen during training, or you get falsely optimistic results." },
+  { name: "Train", desc: "The model sees the training examples, makes predictions, compares them to the labels, and adjusts its internal weights to reduce the error. This repeats millions or billions of times. For a large LLM, this process runs for weeks on thousands of specialised chips (GPUs/TPUs) and costs tens of millions of dollars. For a small business model on structured data, it might take minutes on a laptop." },
+];
+function showPipe(i) {
+  const el = document.getElementById('pipe-explain');
+  document.querySelectorAll('.pipe-step').forEach(s => s.classList.remove('lit'));
+  event.currentTarget.classList.add('lit');
+  el.innerHTML = `<strong>${pipeData[i].name}:</strong> ${pipeData[i].desc}`;
+  el.classList.add('show');
+}
+
+// QUALITY METER
+function updateQuality() {
+  const vol = parseInt(document.getElementById('vol').value);
+  const acc = parseInt(document.getElementById('acc').value);
+  const div = parseInt(document.getElementById('div').value);
+  const rec = parseInt(document.getElementById('rec').value);
+
+  document.getElementById('vol-val').textContent = (vol * 2000).toLocaleString();
+  document.getElementById('acc-val').textContent = acc + '%';
+  document.getElementById('div-val').textContent = div + '%';
+  document.getElementById('rec-val').textContent = rec + '%';
+
+  const score = Math.round((vol * 0.25 + acc * 0.35 + div * 0.25 + rec * 0.15));
+  const grades = [
+    [0,  20,  'F',  'Unusable — model will fail badly', '#c0392b'],
+    [20, 40,  'D',  'Very poor — high error, heavy bias risk', '#e07b39'],
+    [40, 55,  'C+', 'Moderate — significant gaps remain', '#d4a017'],
+    [55, 70,  'B',  'Acceptable — workable with caveats', '#2980b9'],
+    [70, 85,  'A-', 'Good — production-ready with monitoring', '#27ae60'],
+    [85, 101, 'A+', 'Excellent — strong foundation for a great model', '#1a7a4a'],
+  ];
+  const g = grades.find(([lo, hi]) => score >= lo && score < hi);
+  document.getElementById('q-score').textContent = g[2];
+  document.getElementById('q-score').style.color = g[4];
+  document.getElementById('q-label').textContent = g[3];
+}
+updateQuality();
+
+// BIAS SCENARIOS
+const biasScenarios = [
+  {
+    title: "A bank's loan approval AI",
+    desc: "A bank trains a loan approval model on 20 years of historical approvals and rejections. The model achieves 94% accuracy on the test set. But when deployed, it approves loans for white applicants at a significantly higher rate than equally creditworthy applicants from minority groups.",
+    q: "What type of bias is this primarily?",
+    opts: ["Measurement bias", "Historical bias", "Representation bias", "Label noise"],
+    correct: 1,
+    reveal: "This is historical bias. The training data encoded decades of discriminatory human lending decisions. The model learned these patterns perfectly — and perpetuates them at scale. High accuracy on a biased test set doesn't mean the model is fair; it means it successfully learned the biased pattern."
+  },
+  {
+    title: "A facial recognition system",
+    desc: "A tech company builds a facial recognition system trained on 1 million face images. In testing, accuracy is 99% for light-skinned male faces but drops to 65% for dark-skinned female faces. The system is used by several law enforcement agencies.",
+    q: "What type of bias caused this performance gap?",
+    opts: ["Historical bias", "Label noise", "Representation bias", "Recency bias"],
+    correct: 2,
+    reveal: "This is representation bias. The training dataset contained far more examples of light-skinned male faces than dark-skinned female faces. The model got much more 'practice' on the over-represented group. This is a real finding from MIT researcher Joy Buolamwini's landmark 2018 study — systems from IBM, Microsoft, and Face++ showed exactly this pattern."
+  },
+  {
+    title: "A hospital readmission predictor",
+    desc: "A hospital builds an AI to predict which patients are at high risk of readmission within 30 days, so they can get extra support. The model uses historical patient data. It systematically under-predicts risk for low-income patients, who then receive less follow-up care.",
+    q: "What most likely caused this bias?",
+    opts: ["The model was too simple", "Measurement bias — low-income patients' needs were undercounted in the data", "Historical bias from past doctors' decisions", "The training set was too small"],
+    correct: 1,
+    reveal: "This is measurement bias. Low-income patients often delay seeking care, visit different types of facilities, or avoid hospitals due to cost — so their health problems appear less severe in hospital records than they actually are. The data under-measured their true health burden. The model learned from this undercount and perpetuated it."
+  }
+];
+
+const biasContainer = document.getElementById('bias-scenarios');
+biasScenarios.forEach((s, si) => {
+  const div = document.createElement('div');
+  div.className = 'bias-scenario';
+  div.innerHTML = `
+    <h4>${si+1}. ${s.title}</h4>
+    <p>${s.desc}</p>
+    <div class="bias-q">${s.q}</div>
+    <div class="bias-opts">
+      ${s.opts.map((o, oi) => `<button class="bias-opt" id="bs${si}o${oi}" onclick="answerBias(${si},${oi})">${o}</button>`).join('')}
+    </div>
+    <div class="bias-reveal" id="br${si}"></div>
+  `;
+  biasContainer.appendChild(div);
+});
+
+function answerBias(si, oi) {
+  const s = biasScenarios[si];
+  s.opts.forEach((_, i) => {
+    const btn = document.getElementById(`bs${si}o${i}`);
+    btn.disabled = true;
+    if (i === s.correct) btn.classList.add('correct');
+    else if (i === oi && oi !== s.correct) btn.classList.add('wrong');
+  });
+  const rev = document.getElementById('br' + si);
+  rev.textContent = (oi === s.correct ? '✓ ' : '✗ ') + s.reveal;
+  rev.className = 'bias-reveal show ' + (oi === s.correct ? 'ok' : 'no');
+}
+
+// QUIZ
+const questions = [
+  { q: "Why does 'better data beat a better algorithm' in most real-world AI projects?",
+    opts: ["Algorithms are easy to improve but data is fixed", "A model can only learn patterns that exist in its training data — garbage in, garbage out", "Better data is always cheaper to produce", "Algorithms are too complex to improve"],
+    correct: 1,
+    feedback: "Exactly. The model's ceiling is defined by the data it learns from. A sophisticated algorithm cannot manufacture patterns that don't exist in the data — but high-quality, diverse data can make even a simple model perform well." },
+  { q: "A property valuation model is trained entirely on transactions from London. A user in Manchester gets significantly worse predictions. What type of problem is this?",
+    opts: ["The model is overfitting", "Representation bias — certain geographies are underrepresented in training data", "The model needs more parameters", "A labelling error"],
+    correct: 1,
+    feedback: "Representation bias. The training data didn't include enough variety of locations, so the model performs well where it has examples (London) and poorly where it doesn't (Manchester). Diversity in training data directly determines where a model generalises well." },
+  { q: "What is 'data labelling' and why does it matter?",
+    opts: ["Adding column headers to a spreadsheet", "The process of humans annotating examples with correct answers for supervised learning", "Encrypting sensitive data before training", "Converting unstructured data to structured format"],
+    correct: 1,
+    feedback: "Data labelling is humans annotating examples with the correct answer — 'this email is spam', 'this image shows a kitchen', 'this review is negative'. Label quality directly determines model quality. Poor, inconsistent labels produce poor, inconsistent models." },
+  { q: "An AI content moderation system was trained on text from one social platform and deployed on another. Performance dropped sharply. What is the most likely cause?",
+    opts: ["The model is too large", "Distribution shift — the new platform's data has different patterns to the training data", "The model needs retraining every day", "Content moderation is impossible with AI"],
+    correct: 1,
+    feedback: "Distribution shift. The patterns in the new platform's data (slang, topics, communication style) are different from what the model was trained on. Models can fail significantly when deployed in contexts that differ from their training environment — a critical consideration for any real-world deployment." },
+  { q: "Which of the following best describes synthetic data?",
+    opts: ["Data collected from sensors in manufacturing", "Data that has been cleaned and standardised", "AI-generated data used to train other AI models", "Data purchased from third-party providers"],
+    correct: 2,
+    feedback: "Synthetic data is data generated by AI (or other algorithms) to train AI. It's useful when real data is scarce, private, or expensive to label. However, if the generator has biases or inaccuracies, those propagate into the trained model — a risk to manage carefully." },
+];
+
+let answers = {};
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = ''; answers = {};
+  document.getElementById('quiz-score').style.display = 'none';
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `
+      <div class="q-text">Q${qi+1}. ${q.q}</div>
+      <div class="q-options">
+        ${q.opts.map((o, oi) => `<button class="q-opt" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join('')}
+      </div>
+      <div class="q-feedback" id="qf${qi}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+function answer(qi, oi) {
+  if (answers[qi] !== undefined) return;
+  answers[qi] = oi;
+  const q = questions[qi];
+  const ok = oi === q.correct;
+  q.opts.forEach((_, i) => {
+    const b = document.getElementById(`q${qi}o${i}`);
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === oi && !ok) b.classList.add('wrong');
+    else b.classList.add('reveal');
+  });
+  const fb = document.getElementById('qf' + qi);
+  fb.textContent = (ok ? '✓ ' : '✗ ') + q.feedback;
+  fb.className = 'q-feedback show ' + (ok ? 'ok' : 'no');
+  if (Object.keys(answers).length === questions.length) setTimeout(showScore, 600);
+}
+function showScore() {
+  const score = questions.filter((q, i) => answers[i] === q.correct).length;
+  const msgs = [
+    "Revisit the Lesson tab — focus on the data pipeline and bias types. These are fundamental.",
+    "A couple of gaps — review the bias scenarios in the Interactive tab before moving on.",
+    "Solid. You've got the core concepts. Review the two you missed and you're ready for Day 3.",
+    "Strong result. Data literacy is now genuinely part of your toolkit.",
+    "Perfect. You own Day 2. Data is the foundation everything else rests on — and you understand it. 🎯"
+  ];
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-msg').textContent = msgs[score];
+  document.getElementById('quiz-score').style.display = 'block';
+  document.getElementById('quiz-score').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function resetQuiz() { buildQuiz(); }
+buildQuiz();
+
+// GLOSSARY
+const glossary = [
+  { term: "Training Data", def: "The dataset a model learns from. Its quality, diversity, and accuracy define the model's ceiling." },
+  { term: "Structured Data", def: "Data organised in rows and columns — spreadsheets, databases, CSV files. Easy for traditional ML." },
+  { term: "Unstructured Data", def: "Data with no fixed format — text, images, audio, video. LLMs and deep learning handle this." },
+  { term: "Data Labelling", def: "Humans annotating examples with correct answers so supervised learning models know what to learn." },
+  { term: "Ground Truth", def: "The correct, verified label for a training example. The 'right answer' the model is learning to produce." },
+  { term: "Data Bias", def: "Systematic errors or unfair patterns in training data that the model learns and perpetuates at scale." },
+  { term: "Historical Bias", def: "Bias from past human decisions encoded in training data — the model faithfully learns these patterns." },
+  { term: "Representation Bias", def: "Some groups are over- or under-represented in training data, causing unequal model performance." },
+  { term: "Synthetic Data", def: "AI-generated data used to train other AI. Useful when real data is scarce or private." },
+  { term: "Distribution Shift", def: "When data at deployment differs from training data, causing unexpected model performance drops." },
+];
+const gg = document.getElementById('gloss-grid');
+glossary.forEach(g => {
+  const d = document.createElement('div');
+  d.className = 'gloss-item';
+  d.innerHTML = `<div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div>`;
+  gg.appendChild(d);
+});
+</script>
+</body>
+</html>

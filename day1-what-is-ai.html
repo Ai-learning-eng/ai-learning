@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1 · What is AI, Really?</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --surface2: #f2f1ee;
+  --border: #e4e2dc;
+  --text: #1c1b18;
+  --muted: #7a7568;
+  --accent: #2563b0;
+  --accent2: #1a9e6e;
+  --warn: #b45309;
+  --red: #c0392b;
+  --serif: 'Lora', Georgia, serif;
+  --sans: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+
+/* TOP BAR */
+.topbar {
+  background: var(--text); color: #fafaf8;
+  padding: 10px 28px; display: flex; align-items: center; gap: 12px;
+  font-size: 13px;
+}
+.topbar .day-pill {
+  background: var(--accent); color: white;
+  padding: 2px 10px; border-radius: 3px; font-size: 11px; font-weight: 700;
+  font-family: var(--mono); letter-spacing: 0.5px;
+}
+.topbar .title { font-weight: 500; opacity: 0.85; }
+.topbar .week-tag { margin-left: auto; opacity: 0.5; font-size: 11px; }
+
+/* NAV TABS */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  padding: 0 28px;
+  display: flex; gap: 0;
+}
+.tab {
+  padding: 14px 18px; cursor: pointer; font-size: 13px; font-weight: 500;
+  color: var(--muted); border: none; background: transparent;
+  font-family: var(--sans); border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: all 0.15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+/* PAGES */
+.page { display: none; max-width: 760px; margin: 0 auto; padding: 48px 28px 80px; }
+.page.active { display: block; }
+
+/* TYPOGRAPHY */
+h1 { font-family: var(--serif); font-size: 36px; font-weight: 700; line-height: 1.15; letter-spacing: -0.3px; }
+h2 { font-family: var(--serif); font-size: 22px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 14px; }
+p { font-size: 15px; color: #3a3830; line-height: 1.8; }
+hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+/* HERO */
+.hero { padding: 16px 0 36px; }
+.hero .eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.hero .subtitle { font-size: 17px; color: var(--muted); margin-top: 12px; line-height: 1.7; font-style: italic; font-family: var(--serif); }
+.hero .time-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 12px; font-size: 12px;
+  color: var(--muted); margin-top: 16px;
+}
+
+/* CALLOUT */
+.callout {
+  border-left: 3px solid var(--accent);
+  background: #eff6ff;
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px; margin: 20px 0;
+}
+.callout.green { border-left-color: var(--accent2); background: #f0fdf6; }
+.callout.amber { border-left-color: var(--warn); background: #fffbeb; }
+.callout.red   { border-left-color: var(--red); background: #fef2f2; }
+.callout p { font-size: 14px; color: #1e3a5f; }
+.callout.green p { color: #14532d; }
+.callout.amber p { color: #78350f; }
+.callout.red p { color: #7f1d1d; }
+.callout strong { font-weight: 700; }
+
+/* HIERARCHY VIZ */
+.hierarchy {
+  margin: 24px 0; display: flex; flex-direction: column; gap: 0; align-items: flex-start;
+}
+.h-row {
+  display: flex; align-items: center; gap: 0; width: 100%;
+  cursor: pointer;
+}
+.h-block {
+  border-radius: 8px; padding: 14px 20px; transition: all 0.2s;
+  border: 1px solid transparent;
+}
+.h-block.ai-block    { background: #dbeafe; color: #1e3a5f; width: 100%; }
+.h-block.ml-block    { background: #e0e7ff; color: #312e81; width: 80%; }
+.h-block.dl-block    { background: #ede9fe; color: #4c1d95; width: 62%; }
+.h-block.llm-block   { background: #fce7f3; color: #831843; width: 46%; }
+.h-row:hover .h-block { filter: brightness(0.95); border-color: rgba(0,0,0,0.1); }
+.h-row.selected .h-block { box-shadow: 0 0 0 2px var(--accent); }
+.h-label { font-size: 15px; font-weight: 700; }
+.h-sub   { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+.h-connector { width: 24px; height: 24px; border-left: 2px dashed #ccc; border-bottom: 2px dashed #ccc; margin-left: 28px; flex-shrink: 0; }
+.h-explain {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px; margin: 12px 0 20px;
+  font-size: 14px; color: #3a3830; line-height: 1.7;
+  display: none;
+}
+.h-explain.show { display: block; }
+
+/* TIMELINE */
+.timeline { margin: 24px 0; }
+.tl-item { display: flex; gap: 16px; margin-bottom: 4px; }
+.tl-line { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.tl-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
+.tl-bar { width: 2px; flex: 1; background: var(--border); min-height: 24px; }
+.tl-item:last-child .tl-bar { display: none; }
+.tl-content { padding-bottom: 20px; }
+.tl-year { font-size: 11px; font-weight: 700; font-family: var(--mono); color: var(--accent); margin-bottom: 4px; }
+.tl-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.tl-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* MYTH BUSTING */
+.myth-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  margin-bottom: 12px; overflow: hidden; cursor: pointer;
+}
+.myth-header {
+  padding: 16px 18px; display: flex; align-items: center; gap: 12px;
+}
+.myth-icon { font-size: 18px; flex-shrink: 0; }
+.myth-text { font-size: 14px; font-weight: 600; flex: 1; }
+.myth-toggle { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+.myth-body {
+  padding: 0 18px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s;
+  font-size: 14px; color: #3a3830; line-height: 1.75;
+  border-top: 0px solid var(--border);
+}
+.myth-body.open {
+  max-height: 200px; padding: 14px 18px 18px;
+  border-top: 1px solid var(--border);
+}
+
+/* QUIZ */
+.quiz-q {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 20px; margin-bottom: 16px;
+}
+.quiz-q .q-text { font-size: 15px; font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
+.q-options { display: flex; flex-direction: column; gap: 8px; }
+.q-opt {
+  padding: 11px 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border); font-size: 14px; background: var(--surface2);
+  transition: all 0.15s; text-align: left; font-family: var(--sans);
+  color: var(--text);
+}
+.q-opt:hover:not(:disabled) { border-color: var(--accent); background: #eff6ff; }
+.q-opt.correct { background: #f0fdf6; border-color: var(--accent2); color: #14532d; font-weight: 600; }
+.q-opt.wrong   { background: #fef2f2; border-color: var(--red); color: #7f1d1d; }
+.q-opt.reveal  { opacity: 0.5; }
+.q-feedback { margin-top: 10px; font-size: 13px; line-height: 1.6; padding: 10px 14px; border-radius: 6px; display: none; }
+.q-feedback.show { display: block; }
+.q-feedback.ok  { background: #f0fdf6; color: #14532d; }
+.q-feedback.no  { background: #fef2f2; color: #7f1d1d; }
+
+.quiz-score {
+  text-align: center; padding: 28px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; display: none;
+}
+.quiz-score .score-num { font-family: var(--serif); font-size: 52px; font-weight: 700; color: var(--accent); }
+.quiz-score .score-label { font-size: 16px; color: var(--muted); margin-top: 4px; }
+.quiz-score .score-msg { font-size: 15px; margin-top: 14px; color: #3a3830; line-height: 1.7; }
+
+/* GLOSSARY */
+.gloss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+@media (max-width: 580px) { .gloss-grid { grid-template-columns: 1fr; } }
+.gloss-item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+}
+.gloss-term { font-size: 13px; font-weight: 700; font-family: var(--mono); color: var(--accent); margin-bottom: 4px; }
+.gloss-def  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* BTN */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 22px; border-radius: 8px; cursor: pointer;
+  font-family: var(--sans); font-size: 14px; font-weight: 600; border: none; transition: all 0.15s;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--border); }
+
+/* CBRE TIE-IN */
+.cbre-box {
+  background: #003f2d; color: #e8f5f0; border-radius: 10px; padding: 22px; margin: 20px 0;
+}
+.cbre-box .cbre-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #6eb89a; margin-bottom: 8px; }
+.cbre-box h2 { font-family: var(--serif); color: #e8f5f0; font-size: 18px; margin-bottom: 8px; }
+.cbre-box p { color: #a8d5c2; font-size: 14px; line-height: 1.75; }
+
+/* NEXT DAY */
+.next-day {
+  background: var(--text); color: #fafaf8; border-radius: 12px; padding: 24px;
+  display: flex; align-items: center; gap: 20px; margin-top: 40px;
+}
+.nd-left { flex: 1; }
+.nd-label { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #7a9bb5; margin-bottom: 6px; }
+.nd-title { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.nd-sub { font-size: 13px; color: #9a9588; margin-top: 4px; }
+.nd-btn { background: white; color: var(--text); padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; font-family: var(--sans); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="day-pill">DAY 1</span>
+  <span class="title">What is AI, Really?</span>
+  <span class="week-tag">Week 1 · Foundations</span>
+</div>
+
+<nav>
+  <button class="tab active" onclick="show('lesson')">📖 Lesson</button>
+  <button class="tab" onclick="show('myths')">💥 Myth Busting</button>
+  <button class="tab" onclick="show('quiz')">🧠 Quiz</button>
+  <button class="tab" onclick="show('glossary')">📚 Glossary</button>
+</nav>
+
+<!-- ============ LESSON ============ -->
+<div id="page-lesson" class="page active">
+  <div class="hero">
+    <div class="eyebrow">Day 1 · Week 1: Foundations</div>
+    <h1>What is AI, really?</h1>
+    <p class="subtitle">Separating the hype from what's actually happening inside these systems.</p>
+    <div class="time-tag">⏱ 20–30 min read · 5 key concepts</div>
+  </div>
+
+  <h3>Why this matters first</h3>
+  <p>Everyone talks about AI but most people — including many who work in tech — use the term loosely and incorrectly. Before you build, deploy, or advise on AI, you need a precise mental model. Everything in the next 29 days will build on what you learn today.</p>
+
+  <hr>
+  <h3>The honest definition</h3>
+  <h2>AI is software that learns patterns from data instead of following hand-written rules</h2>
+  <p>That's it. No magic. No consciousness. No understanding. A spam filter that learns what spam looks like from a million examples is AI. A chess program that plays by looking up rules in a database is not — it's just code.</p>
+
+  <div class="callout" style="margin-top:20px">
+    <p><strong>The key word is "learns."</strong> Traditional software does what a programmer explicitly told it to do. AI software figures out what to do by being shown many examples of inputs and desired outputs, then generalising from those patterns.</p>
+  </div>
+
+  <hr>
+  <h3>The hierarchy — click each level</h3>
+  <p style="margin-bottom:18px">These four terms are often used interchangeably. They shouldn't be. They're nested — each one is a subset of the one above it.</p>
+
+  <div class="hierarchy">
+    <div class="h-row" onclick="toggleH('ai')">
+      <div class="h-block ai-block">
+        <div class="h-label">🤖 Artificial Intelligence</div>
+        <div class="h-sub">Any technique that makes computers seem intelligent</div>
+      </div>
+    </div>
+    <div class="h-explain" id="h-ai">
+      <strong>Artificial Intelligence</strong> is the broadest term. It covers anything that makes a machine appear to behave intelligently — from a chess algorithm following decision trees to a neural network generating images. Most of what people call "AI" today is specifically Machine Learning.
+    </div>
+
+    <div style="height:4px;width:2px;background:var(--border);margin-left:32px"></div>
+    <div class="h-row" onclick="toggleH('ml')">
+      <div class="h-block ml-block">
+        <div class="h-label">📊 Machine Learning</div>
+        <div class="h-sub">AI that learns from data without explicit rules</div>
+      </div>
+    </div>
+    <div class="h-explain" id="h-ml">
+      <strong>Machine Learning</strong> is a subset of AI where the system learns patterns from data rather than following hard-coded rules. A spam filter trained on millions of emails is ML. Classic examples: decision trees, random forests, SVMs. Most business AI applications are some form of ML.
+    </div>
+
+    <div style="height:4px;width:2px;background:var(--border);margin-left:32px"></div>
+    <div class="h-row" onclick="toggleH('dl')">
+      <div class="h-block dl-block">
+        <div class="h-label">🧠 Deep Learning</div>
+        <div class="h-sub">ML using multi-layered neural networks</div>
+      </div>
+    </div>
+    <div class="h-explain" id="h-dl">
+      <strong>Deep Learning</strong> is ML using neural networks with many layers — hence "deep." It revolutionised image recognition, speech, and translation from ~2012 onwards. The "deep" refers to the depth of layers, not complexity of thought. Your face unlock is deep learning. So is Google Translate.
+    </div>
+
+    <div style="height:4px;width:2px;background:var(--border);margin-left:32px"></div>
+    <div class="h-row" onclick="toggleH('llm')">
+      <div class="h-block llm-block">
+        <div class="h-label">💬 Large Language Models</div>
+        <div class="h-sub">Deep learning trained on text at massive scale</div>
+      </div>
+    </div>
+    <div class="h-explain" id="h-llm">
+      <strong>Large Language Models</strong> are a specific type of deep learning model trained on enormous amounts of text to predict the next word (or token). GPT-4, Claude, Gemini — all LLMs. The "large" refers to the number of parameters (billions to trillions). You've already seen two key applications of LLMs: RAG and Agents.
+    </div>
+  </div>
+
+  <div class="callout green">
+    <p><strong>Quick test:</strong> "All LLMs are AI, but not all AI is an LLM." If that sentence makes sense to you now, the hierarchy has landed. ✓</p>
+  </div>
+
+  <hr>
+  <h3>The one thing AI is actually doing</h3>
+  <h2>Pattern matching at scale — not thinking</h2>
+  <p>This is the most important conceptual shift. When Claude answers your question, it is not "thinking" in any human sense. It is doing extraordinarily sophisticated pattern matching: given everything it has seen (its training data) and everything in the current conversation, what sequence of words is most likely to be a good response?</p>
+
+  <div class="callout amber" style="margin-top:18px">
+    <p><strong>Why this matters:</strong> Understanding that AI is pattern matching — not reasoning — explains <em>why</em> it hallucinates (confidently states wrong things), why it can fail on simple maths, and why it needs guardrails. It also explains why it's so good at tasks that are fundamentally about patterns: writing, summarising, translating, coding.</p>
+  </div>
+
+  <hr>
+  <h3>Why 2017–2024 was the inflection point</h3>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-bar"></div></div>
+      <div class="tl-content">
+        <div class="tl-year">2017</div>
+        <div class="tl-title">Attention is All You Need</div>
+        <div class="tl-desc">Google researchers publish the Transformer architecture — the paper that made GPT, Claude, and every modern LLM possible. You'll learn what this means on Day 9.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-bar"></div></div>
+      <div class="tl-content">
+        <div class="tl-year">2020</div>
+        <div class="tl-title">GPT-3 shocks the world</div>
+        <div class="tl-desc">OpenAI releases a 175 billion parameter model that can write essays, code, and poetry. The AI industry understands that scale works.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-bar"></div></div>
+      <div class="tl-content">
+        <div class="tl-year">Nov 2022</div>
+        <div class="tl-title">ChatGPT reaches 100M users in 60 days</div>
+        <div class="tl-desc">The fastest consumer product adoption in history. AI moves from a research topic to a daily tool for hundreds of millions of people.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-bar"></div></div>
+      <div class="tl-content">
+        <div class="tl-year">2023–2024</div>
+        <div class="tl-title">The enterprise race begins</div>
+        <div class="tl-desc">Every major company announces AI strategies. Anthropic, Google, Meta, and Microsoft compete intensely. RAG, agents, and multimodal AI become production realities.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-line"><div class="tl-dot"></div><div class="tl-bar"></div></div>
+      <div class="tl-content">
+        <div class="tl-year">2025–now</div>
+        <div class="tl-title">Agentic AI goes mainstream</div>
+        <div class="tl-desc">AI stops being a tool you prompt and starts being a system that acts — completing multi-step workflows autonomously. You already understand this from Day 13 and 14.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+  <h3>The terms people confuse most</h3>
+
+  <div class="callout red">
+    <p><strong>AGI (Artificial General Intelligence)</strong> — AI that can do <em>anything</em> a human can do, at human level or better. <strong>This does not exist yet.</strong> When people say "AI will take over," they usually mean AGI. What we have today is narrow AI — extremely good at specific tasks, helpless outside them. ChatGPT cannot drive your car or feel hunger.</p>
+  </div>
+
+  <div class="callout amber" style="margin-top:12px">
+    <p><strong>Model vs Product:</strong> Claude is a <em>model</em>. Claude.ai is a <em>product</em>. The model is the trained neural network. The product is the interface, guardrails, and infrastructure wrapped around it. When you use ChatGPT, you're using a product (ChatGPT) built on a model (GPT-4o). Important distinction for career conversations.</p>
+  </div>
+
+  <hr>
+  <div class="cbre-box">
+    <div class="cbre-label">CBRE Connection</div>
+    <h2>What this means for your work</h2>
+    <p>CBRE is a data-rich organisation — property records, lease data, market reports, client histories. Every application of AI at CBRE is fundamentally about applying pattern recognition to this data. When a colleague asks "can we use AI for this?", your Day 1 knowledge lets you ask the right diagnostic question back: <em>"What patterns in what data would the model learn from?"</em> That question alone puts you ahead of most people in the room.</p>
+  </div>
+
+  <div class="next-day">
+    <div class="nd-left">
+      <div class="nd-label">Up next · Day 2</div>
+      <div class="nd-title">Data: the fuel of AI</div>
+      <div class="nd-sub">Why data quality beats algorithm quality every time</div>
+    </div>
+    <button class="nd-btn" onclick="alert('Come back tomorrow and tell your coach: Day 2, let\'s go! 🚀')">See Day 2 →</button>
+  </div>
+</div>
+
+<!-- ============ MYTHS ============ -->
+<div id="page-myths" class="page">
+  <div class="hero">
+    <div class="eyebrow">Myth Busting</div>
+    <h1>What AI is <em>not</em></h1>
+    <p class="subtitle">The most common misconceptions — and why getting them right matters for your credibility.</p>
+  </div>
+
+  <h3>Click each myth to reveal the reality</h3>
+
+  <div id="myths-container"></div>
+</div>
+
+<!-- ============ QUIZ ============ -->
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <div class="eyebrow">Knowledge Check</div>
+    <h1>Day 1 Quiz</h1>
+    <p class="subtitle">5 questions. No pressure — this is for you to know what landed and what to revisit.</p>
+  </div>
+
+  <div id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <div class="score-num" id="score-num"></div>
+    <div class="score-label">out of 5</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="btn btn-ghost" style="margin-top:20px" onclick="resetQuiz()">Retake Quiz</button>
+  </div>
+</div>
+
+<!-- ============ GLOSSARY ============ -->
+<div id="page-glossary" class="page">
+  <div class="hero">
+    <div class="eyebrow">Your Vocabulary</div>
+    <h1>Day 1 Key Terms</h1>
+    <p class="subtitle">These 10 terms are yours now. You'll use them in every future lesson and in real conversations.</p>
+  </div>
+
+  <div class="gloss-grid" id="gloss-grid"></div>
+
+  <div class="callout green" style="margin-top:28px">
+    <p><strong>How to make these stick:</strong> Before tomorrow's session, try explaining the difference between AI, ML, Deep Learning, and LLMs out loud — to yourself, or to someone nearby. If you can say it without looking, it's in long-term memory.</p>
+  </div>
+</div>
+
+<script>
+// ---- TAB NAV ----
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ---- HIERARCHY ----
+function toggleH(id) {
+  const el = document.getElementById('h-' + id);
+  const isOpen = el.classList.contains('show');
+  document.querySelectorAll('.h-explain').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.h-row').forEach(r => r.classList.remove('selected'));
+  if (!isOpen) {
+    el.classList.add('show');
+    event.currentTarget.classList.add('selected');
+  }
+}
+
+// ---- MYTHS ----
+const myths = [
+  { myth: "AI is intelligent — it thinks and understands", icon: "🧠",
+    reality: "AI doesn't think or understand anything. It does extraordinarily sophisticated pattern matching. When ChatGPT 'understands' your question, it's predicting which word sequence is most likely to be a good response — not comprehending meaning the way you do. This is why it can write a convincing essay about a topic it has completely wrong facts about." },
+  { myth: "AI will soon be smarter than humans at everything (AGI is around the corner)", icon: "🤖",
+    reality: "AGI — AI that can do anything a human can do — does not exist, and there is genuine scientific disagreement about when or whether it will. Today's AI is narrow: extraordinarily good within its domain, helpless outside it. GPT-4 can write poetry but cannot tie its shoelaces. Don't let AGI hype distort your understanding of what current AI can and can't do." },
+  { myth: "More data always makes AI better", icon: "📊",
+    reality: "More data helps, but only if it's the right data. Biased, incomplete, or mislabelled data makes AI worse — sometimes dangerously so. Amazon scrapped an AI recruiting tool because it was trained on historical hiring data that systematically undervalued women. Quality, diversity, and relevance of data matter as much as volume." },
+  { myth: "AI makes decisions — it's objective", icon: "⚖️",
+    reality: "AI reflects the patterns in its training data — including all the biases, inequalities, and errors baked into that data. An AI trained to approve loans on historical data will learn historical discriminatory patterns. 'The algorithm decided' is not a defence; it's a deflection. AI encodes human decisions at scale." },
+  { myth: "If AI is confident, it must be right", icon: "💯",
+    reality: "LLMs produce fluent, confident-sounding text regardless of whether the content is accurate. This is called hallucination — it's structural to how these models work, not a bug that will be patched away. An LLM will state a fabricated court case citation with the same authoritative tone it uses for verified facts. Always verify AI outputs on anything that matters." },
+  { myth: "AI will replace all knowledge workers soon", icon: "👔",
+    reality: "AI augments most knowledge workers and replaces some repetitive tasks. The jobs being disrupted are specific tasks within roles, not entire professions. The knowledge workers who struggle will be those who refuse to use AI tools. The ones who thrive will be those who combine domain expertise with AI literacy — exactly what you're building right now." },
+];
+
+const mythsContainer = document.getElementById('myths-container');
+myths.forEach((m, i) => {
+  const card = document.createElement('div');
+  card.className = 'myth-card';
+  card.innerHTML = `
+    <div class="myth-header" onclick="toggleMyth(${i})">
+      <span class="myth-icon">${m.icon}</span>
+      <span class="myth-text">"${m.myth}"</span>
+      <span class="myth-toggle" id="mt-${i}">Tap to reveal ↓</span>
+    </div>
+    <div class="myth-body" id="mb-${i}">${m.reality}</div>
+  `;
+  mythsContainer.appendChild(card);
+});
+
+function toggleMyth(i) {
+  const body = document.getElementById('mb-' + i);
+  const toggle = document.getElementById('mt-' + i);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  toggle.textContent = isOpen ? 'Tap to reveal ↓' : 'Close ↑';
+}
+
+// ---- QUIZ ----
+const questions = [
+  { q: "Which of the following is the correct relationship between AI, ML, and Deep Learning?",
+    opts: ["They are three different names for the same thing", "Deep Learning ⊂ Machine Learning ⊂ AI", "AI ⊂ Machine Learning ⊂ Deep Learning", "Machine Learning and Deep Learning are unrelated fields"],
+    correct: 1,
+    feedback: "Correct! Deep Learning is a subset of Machine Learning, which is itself a subset of AI. Every Deep Learning system is also an ML system and an AI system — but not every AI system is Deep Learning." },
+  { q: "What is the key difference between traditional software and machine learning?",
+    opts: ["ML is faster than traditional software", "Traditional software uses rules; ML learns patterns from data", "ML can only work with text data", "Traditional software requires more computing power"],
+    correct: 1,
+    feedback: "Exactly right. Traditional software follows explicit rules a programmer wrote. ML figures out the rules itself by being shown many examples. This is the foundational distinction." },
+  { q: "When an LLM 'answers' your question, what is it actually doing?",
+    opts: ["Searching the internet in real time", "Thinking through the problem logically", "Predicting which sequence of words is most likely to be a good response", "Looking up the answer in a database"],
+    correct: 2,
+    feedback: "Spot on. LLMs predict the next token based on patterns learned during training. There is no 'thinking' or 'understanding' — just extraordinarily sophisticated pattern completion. This is why they can be confidently wrong." },
+  { q: "What does AGI stand for — and does it exist today?",
+    opts: ["Advanced General Intelligence — yes, GPT-4 is AGI", "Artificial General Intelligence — no, it does not exist yet", "Automated General Intelligence — it exists in research labs only", "Augmented General Intelligence — it's another name for LLMs"],
+    correct: 1,
+    feedback: "Correct. AGI (Artificial General Intelligence) would be AI that can do anything a human can do. It does not exist. Today's AI is 'narrow' — exceptional within specific domains, helpless outside them." },
+  { q: "Why do LLMs 'hallucinate' (confidently state false information)?",
+    opts: ["It's a bug that developers haven't fixed yet", "They lack access to the internet", "It's structural — they generate plausible-sounding text, not verified facts", "They only hallucinate on obscure topics"],
+    correct: 2,
+    feedback: "Right. Hallucination is structural to how LLMs work — they generate the most probable next token, not the most accurate one. Fluency and accuracy are different things. This is why verification matters, especially for high-stakes outputs." },
+];
+
+let answers = {};
+let quizDone = false;
+
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  answers = {};
+  quizDone = false;
+  document.getElementById('quiz-score').style.display = 'none';
+
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `
+      <div class="q-text">Q${qi+1}. ${q.q}</div>
+      <div class="q-options">
+        ${q.opts.map((o, oi) =>
+          `<button class="q-opt" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`
+        ).join('')}
+      </div>
+      <div class="q-feedback" id="qf${qi}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function answer(qi, oi) {
+  if (answers[qi] !== undefined) return;
+  answers[qi] = oi;
+  const q = questions[qi];
+  const isCorrect = oi === q.correct;
+
+  q.opts.forEach((_, i) => {
+    const btn = document.getElementById(`q${qi}o${i}`);
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === oi && !isCorrect) btn.classList.add('wrong');
+    else btn.classList.add('reveal');
+  });
+
+  const fb = document.getElementById('qf' + qi);
+  fb.textContent = (isCorrect ? '✓ ' : '✗ ') + q.feedback;
+  fb.className = 'q-feedback show ' + (isCorrect ? 'ok' : 'no');
+
+  if (Object.keys(answers).length === questions.length) {
+    setTimeout(showScore, 600);
+  }
+}
+
+function showScore() {
+  const score = questions.filter((q, i) => answers[i] === q.correct).length;
+  const pct = score / questions.length;
+  const msgs = [
+    "That's a solid start — revisit the Lesson tab and try again. The concepts will click faster on a second read.",
+    "Good foundation! Review the questions you missed, then come back. Day 2 awaits.",
+    "Strong result. You've got the core mental model. Ready for Day 2.",
+    "Excellent — you've genuinely absorbed Day 1. You're on the right track.",
+    "Perfect score. You own Day 1. Come back tomorrow for Day 2: Data, the fuel of AI. 🚀"
+  ];
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-msg').textContent = msgs[score];
+  document.getElementById('quiz-score').style.display = 'block';
+  document.getElementById('quiz-score').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetQuiz() { buildQuiz(); }
+buildQuiz();
+
+// ---- GLOSSARY ----
+const glossary = [
+  { term: "Artificial Intelligence", def: "Software that learns patterns from data to perform tasks that previously required human intelligence." },
+  { term: "Machine Learning", def: "A subset of AI where systems learn from data rather than following explicitly programmed rules." },
+  { term: "Deep Learning", def: "ML using multi-layered neural networks. Drives image recognition, speech, translation, and LLMs." },
+  { term: "Neural Network", def: "A computing system loosely inspired by biological brains — layers of connected nodes that transform inputs into outputs." },
+  { term: "LLM", def: "Large Language Model. A deep learning model trained on vast text data to understand and generate human language." },
+  { term: "Model", def: "The trained artefact — the file of learned weights that takes an input and produces an output." },
+  { term: "Training Data", def: "The dataset a model learns from. Its quality and diversity directly determine the model's capabilities and limitations." },
+  { term: "Parameters", def: "The numerical weights inside a neural network that encode learned patterns. GPT-4 has ~1 trillion." },
+  { term: "AGI", def: "Artificial General Intelligence. Hypothetical AI that matches human capability across all domains. Does not exist yet." },
+  { term: "Hallucination", def: "When an LLM confidently generates plausible-sounding but factually incorrect information." },
+];
+
+const glossGrid = document.getElementById('gloss-grid');
+glossary.forEach(g => {
+  const div = document.createElement('div');
+  div.className = 'gloss-item';
+  div.innerHTML = `<div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div>`;
+  glossGrid.appendChild(div);
+});
+</script>
+</body>
+</html>

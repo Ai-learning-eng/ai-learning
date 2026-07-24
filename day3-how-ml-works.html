@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 3 · How Machine Learning Works</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface2: #eef1f5;
+  --border: #dde2ea;
+  --text: #181c24;
+  --muted: #6b7588;
+  --accent: #2d6be4;
+  --green: #1a8a52;
+  --amber: #c47d0a;
+  --red: #c0392b;
+  --purple: #6b3fa0;
+  --serif: 'Lora', Georgia, serif;
+  --sans: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+
+.topbar {
+  background: var(--text); color: #f6f8fa;
+  padding: 10px 28px; display: flex; align-items: center; gap: 12px; font-size: 13px;
+}
+.day-pill {
+  background: var(--accent); color: white; padding: 2px 10px; border-radius: 3px;
+  font-size: 11px; font-weight: 700; font-family: var(--mono); letter-spacing: 0.5px;
+}
+.topbar .title { font-weight: 500; opacity: 0.85; }
+.topbar .week-tag { margin-left: auto; opacity: 0.5; font-size: 11px; }
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--surface); border-bottom: 2px solid var(--border);
+  padding: 0 28px; display: flex;
+}
+.tab {
+  padding: 14px 18px; cursor: pointer; font-size: 13px; font-weight: 500;
+  color: var(--muted); border: none; background: transparent; font-family: var(--sans);
+  border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+.page { display: none; max-width: 760px; margin: 0 auto; padding: 48px 28px 80px; }
+.page.active { display: block; }
+
+h1 { font-family: var(--serif); font-size: 36px; font-weight: 700; line-height: 1.15; letter-spacing: -0.3px; }
+h2 { font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 14px; }
+p { font-size: 15px; color: #3a4050; line-height: 1.8; }
+hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+.hero { padding: 16px 0 36px; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+.subtitle { font-size: 17px; color: var(--muted); margin-top: 12px; line-height: 1.7; font-style: italic; font-family: var(--serif); }
+.time-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 12px; font-size: 12px; color: var(--muted); margin-top: 16px;
+}
+
+.callout {
+  border-left: 3px solid var(--accent); background: #eef4ff;
+  border-radius: 0 8px 8px 0; padding: 16px 20px; margin: 20px 0;
+}
+.callout.green { border-left-color: var(--green); background: #edfaf4; }
+.callout.amber { border-left-color: var(--amber); background: #fef9ed; }
+.callout.red   { border-left-color: var(--red);   background: #fef2f2; }
+.callout p { font-size: 14px; line-height: 1.75; color: #1e2a3a; }
+.callout.green p { color: #103d25; }
+.callout.amber p { color: #5a3800; }
+.callout.red p   { color: #6b1a1a; }
+.callout strong  { font-weight: 700; }
+
+/* TAG ROW */
+.tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 3px; font-size: 11px; font-weight: 700; font-family: var(--mono); }
+.b-blue   { background: rgba(45,107,228,0.12); color: var(--accent); }
+.b-green  { background: rgba(26,138,82,0.12);  color: var(--green); }
+.b-amber  { background: rgba(196,125,10,0.12); color: var(--amber); }
+.b-purple { background: rgba(107,63,160,0.12); color: var(--purple); }
+
+/* THREE TYPES CARDS */
+.type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 20px 0; }
+@media (max-width: 600px) { .type-grid { grid-template-columns: 1fr; } }
+.type-card {
+  border-radius: 10px; border: 1px solid var(--border); padding: 18px;
+  background: var(--surface); cursor: pointer; transition: all 0.2s; text-align: center;
+}
+.type-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+.type-card.selected-sup { border-color: var(--accent); background: #eef4ff; }
+.type-card.selected-un  { border-color: var(--green);  background: #edfaf4; }
+.type-card.selected-rl  { border-color: var(--amber);  background: #fef9ed; }
+.type-card .t-icon { font-size: 30px; margin-bottom: 8px; display: block; }
+.type-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.type-card p  { font-size: 12px; color: var(--muted); }
+.type-detail {
+  border-radius: 10px; padding: 20px; margin: 4px 0 16px;
+  font-size: 14px; line-height: 1.75; display: none; border: 1px solid var(--border);
+}
+.type-detail.show { display: block; }
+.type-detail.sup { background: #eef4ff; color: #1a2a4a; border-color: var(--accent); }
+.type-detail.un  { background: #edfaf4; color: #103d25; border-color: var(--green); }
+.type-detail.rl  { background: #fef9ed; color: #5a3800; border-color: var(--amber); }
+
+/* LEARNING LOOP ANIMATION */
+.loop-wrap {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 28px 20px; margin: 24px 0; text-align: center;
+}
+.loop-steps {
+  display: flex; align-items: center; justify-content: center; gap: 0;
+  flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px;
+}
+.loop-step {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--surface2); border: 2px solid var(--border);
+  border-radius: 10px; padding: 14px 12px; min-width: 100px; cursor: pointer;
+  transition: all 0.25s; flex-shrink: 0;
+}
+.loop-step.active {
+  border-color: var(--accent); background: #eef4ff;
+  transform: translateY(-4px); box-shadow: 0 6px 20px rgba(45,107,228,0.15);
+}
+.loop-step .ls-icon { font-size: 24px; margin-bottom: 6px; }
+.loop-step .ls-name { font-size: 12px; font-weight: 700; color: var(--text); }
+.loop-step .ls-sub  { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.loop-arrow { color: var(--border); font-size: 18px; padding: 0 4px; flex-shrink: 0; }
+.loop-detail {
+  background: var(--surface2); border-radius: 8px; padding: 14px 18px; margin-top: 16px;
+  font-size: 14px; color: #3a4050; line-height: 1.75; text-align: left; min-height: 60px;
+}
+.loop-progress {
+  display: flex; gap: 6px; justify-content: center; margin-top: 14px;
+}
+.lp-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: all 0.2s;
+}
+.lp-dot.active { background: var(--accent); transform: scale(1.3); }
+
+/* OVERFITTING VIZ */
+.overfit-wrap {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 24px; margin: 20px 0;
+}
+.overfit-wrap h4 { font-size: 14px; font-weight: 700; margin-bottom: 16px; }
+.curve-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) { .curve-row { grid-template-columns: 1fr; } }
+.curve-box {
+  border-radius: 8px; border: 1px solid var(--border); padding: 14px; text-align: center;
+  background: var(--surface2); cursor: pointer; transition: all 0.2s;
+}
+.curve-box:hover { border-color: var(--accent); }
+.curve-box canvas { width: 100%; height: 90px; display: block; }
+.curve-box .c-label { font-size: 12px; font-weight: 700; margin-top: 8px; }
+.curve-box .c-desc  { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+.curve-detail {
+  background: var(--surface2); border-radius: 8px; padding: 14px 18px; margin-top: 12px;
+  font-size: 14px; color: #3a4050; line-height: 1.75; display: none;
+}
+.curve-detail.show { display: block; }
+
+/* INTERACTIVE ML */
+.ml-demo {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 24px; margin: 20px 0;
+}
+.ml-demo h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.ml-demo p  { font-size: 13px; margin-bottom: 16px; }
+.example-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  background: var(--surface2); border-radius: 8px; margin-bottom: 8px;
+  border: 1px solid var(--border);
+}
+.ex-icon { font-size: 20px; flex-shrink: 0; }
+.ex-features { flex: 1; font-size: 13px; font-family: var(--mono); color: var(--muted); }
+.ex-label {
+  padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 700;
+  font-family: var(--mono); flex-shrink: 0;
+}
+.ex-label.spam { background: rgba(192,57,43,0.15); color: var(--red); }
+.ex-label.ham  { background: rgba(26,138,82,0.15);  color: var(--green); }
+
+.pred-area { margin-top: 20px; }
+.pred-area textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-family: var(--sans);
+  font-size: 14px; padding: 10px 12px; resize: none; outline: none;
+  transition: border-color 0.15s;
+}
+.pred-area textarea:focus { border-color: var(--accent); }
+.pred-result {
+  margin-top: 10px; padding: 12px 16px; border-radius: 8px; font-size: 14px;
+  display: none; line-height: 1.6;
+}
+.pred-result.spam { background: rgba(192,57,43,0.1); color: var(--red); border: 1px solid rgba(192,57,43,0.3); }
+.pred-result.ham  { background: rgba(26,138,82,0.1); color: var(--green); border: 1px solid rgba(26,138,82,0.3); }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px;
+  cursor: pointer; font-family: var(--sans); font-size: 14px; font-weight: 600;
+  border: none; transition: all 0.15s; margin-top: 10px;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: #1a50c0; }
+.btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--border); }
+
+/* QUIZ */
+.quiz-q { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+.q-text { font-size: 15px; font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
+.q-options { display: flex; flex-direction: column; gap: 8px; }
+.q-opt {
+  padding: 11px 14px; border-radius: 8px; cursor: pointer; border: 1px solid var(--border);
+  font-size: 14px; background: var(--surface2); transition: all 0.15s;
+  text-align: left; font-family: var(--sans); color: var(--text);
+}
+.q-opt:hover:not(:disabled) { border-color: var(--accent); background: #eef4ff; }
+.q-opt.correct { background: #edfaf4; border-color: var(--green); color: #103d25; font-weight: 600; }
+.q-opt.wrong   { background: #fef2f2; border-color: var(--red); color: #6b1a1a; }
+.q-opt.reveal  { opacity: 0.45; }
+.q-feedback { margin-top: 10px; font-size: 13px; line-height: 1.6; padding: 10px 14px; border-radius: 6px; display: none; }
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: #edfaf4; color: #103d25; }
+.q-feedback.no { background: #fef2f2; color: #6b1a1a; }
+.quiz-score { text-align: center; padding: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; display: none; }
+.score-num { font-family: var(--serif); font-size: 52px; font-weight: 700; color: var(--accent); }
+.score-msg { font-size: 15px; margin-top: 14px; color: #3a4050; line-height: 1.7; }
+
+/* GLOSSARY */
+.gloss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+@media (max-width: 560px) { .gloss-grid { grid-template-columns: 1fr; } }
+.gloss-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+.gloss-term { font-size: 12px; font-weight: 700; font-family: var(--mono); color: var(--accent); margin-bottom: 4px; }
+.gloss-def  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* CBRE */
+.cbre-box { background: #003f2d; color: #e8f5f0; border-radius: 10px; padding: 22px; margin: 24px 0; }
+.cbre-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #6eb89a; margin-bottom: 8px; }
+.cbre-box h2 { font-family: var(--serif); color: #e8f5f0; font-size: 18px; margin-bottom: 8px; }
+.cbre-box p { color: #a8d5c2; font-size: 14px; line-height: 1.75; }
+
+/* NEXT */
+.next-day { background: var(--text); color: #f6f8fa; border-radius: 12px; padding: 24px; display: flex; align-items: center; gap: 20px; margin-top: 40px; flex-wrap: wrap; }
+.nd-left { flex: 1; min-width: 200px; }
+.nd-label { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #7a9bb5; margin-bottom: 6px; }
+.nd-title { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.nd-sub { font-size: 13px; color: #9a9588; margin-top: 4px; }
+.nd-btn { background: white; color: var(--text); padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; font-family: var(--sans); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="day-pill">DAY 3</span>
+  <span class="title">How Machine Learning Works</span>
+  <span class="week-tag">Week 1 · Foundations</span>
+</div>
+
+<nav>
+  <button class="tab active" onclick="show('lesson')">📖 Lesson</button>
+  <button class="tab" onclick="show('interactive')">🔬 Interactive</button>
+  <button class="tab" onclick="show('quiz')">🧠 Quiz</button>
+  <button class="tab" onclick="show('glossary')">📚 Glossary</button>
+</nav>
+
+<!-- ===== LESSON ===== -->
+<div id="page-lesson" class="page active">
+  <div class="hero">
+    <div class="eyebrow">Day 3 · Week 1: Foundations</div>
+    <h1>How machine learning works</h1>
+    <p class="subtitle">Teaching by example, not by rules — and why that changes everything.</p>
+    <div class="time-tag">⏱ 25–35 min · 5 key concepts</div>
+  </div>
+
+  <div class="tag-row">
+    <span class="badge b-blue">Supervised Learning</span>
+    <span class="badge b-green">Unsupervised Learning</span>
+    <span class="badge b-amber">Reinforcement Learning</span>
+    <span class="badge b-purple">Overfitting</span>
+  </div>
+
+  <hr>
+  <h3>The central idea</h3>
+  <h2>Traditional software: you write the rules. Machine learning: the algorithm finds them.</h2>
+  <p>Imagine you want to build a spam filter. The traditional approach: write rules — "if the email contains 'FREE MONEY' flag it as spam." The ML approach: show the algorithm thousands of emails labelled spam or not-spam, and let it figure out the rules itself. The ML version will almost always win — because it can discover patterns too subtle or numerous for a human to articulate.</p>
+
+  <div class="callout">
+    <p><strong>The magic and the limitation in one sentence:</strong> ML finds patterns humans can't see — but only in data it was trained on, and only for tasks similar to what it practised.</p>
+  </div>
+
+  <hr>
+  <h3>The three paradigms — click each to explore</h3>
+  <p style="margin-bottom:16px">ML is not one thing. There are three fundamentally different ways a machine can learn. Most AI you encounter uses one of these.</p>
+
+  <div class="type-grid">
+    <div class="type-card" onclick="toggleType('sup')">
+      <span class="t-icon">🏷</span>
+      <h4>Supervised Learning</h4>
+      <p>Learns from labelled examples</p>
+    </div>
+    <div class="type-card" onclick="toggleType('un')">
+      <span class="t-icon">🔍</span>
+      <h4>Unsupervised Learning</h4>
+      <p>Finds hidden structure in unlabelled data</p>
+    </div>
+    <div class="type-card" onclick="toggleType('rl')">
+      <span class="t-icon">🎮</span>
+      <h4>Reinforcement Learning</h4>
+      <p>Learns by trial, error, and reward</p>
+    </div>
+  </div>
+
+  <div class="type-detail sup" id="td-sup">
+    <strong>Supervised Learning</strong> is by far the most common type in business AI. You give the model labelled training examples — input + correct output — and it learns to map inputs to outputs.<br><br>
+    <strong>Examples:</strong> Spam detection (email → spam/not spam), property valuation (features → price), image classification (photo → category), sentiment analysis (review → positive/negative).<br><br>
+    <strong>Requirement:</strong> Labelled data. Someone must provide the correct answers for training examples. This is expensive and time-consuming — which is why data labelling (Day 2) matters so much.<br><br>
+    <strong>The vast majority of enterprise AI projects use supervised learning.</strong>
+  </div>
+  <div class="type-detail un" id="td-un">
+    <strong>Unsupervised Learning</strong> works without labels. The algorithm finds structure, patterns, and groupings in data entirely on its own — no right answers provided.<br><br>
+    <strong>Examples:</strong> Customer segmentation (grouping similar clients without pre-defining the groups), anomaly detection (finding unusual transactions), topic modelling (discovering themes across thousands of documents), dimensionality reduction.<br><br>
+    <strong>Key insight:</strong> Unsupervised learning is about discovery — finding patterns you didn't know to look for. It's often used before supervised learning to understand the data landscape.<br><br>
+    <strong>CBRE use case:</strong> Clustering property portfolios into natural segments without manually defining the criteria upfront.
+  </div>
+  <div class="type-detail rl" id="td-rl">
+    <strong>Reinforcement Learning (RL)</strong> learns through interaction with an environment. An agent takes actions, receives rewards or penalties, and gradually learns which actions maximise cumulative reward — like training a dog, but for algorithms.<br><br>
+    <strong>Examples:</strong> AlphaGo (beat the world Go champion), game-playing AI, robotic control, optimising data centre cooling, and crucially — <strong>RLHF</strong> (Reinforcement Learning from Human Feedback), used to train ChatGPT, Claude, and Gemini to be helpful and safe.<br><br>
+    <strong>Key insight:</strong> RL is how modern LLMs learn to follow instructions and avoid harmful outputs. When humans rate model responses as good or bad, that signal trains the model via RL.
+  </div>
+
+  <hr>
+  <h3>The learning loop — how a model actually improves</h3>
+  <p style="margin-bottom:16px">Every ML model trains through the same core loop. Click each step below.</p>
+
+  <div class="loop-wrap">
+    <div class="loop-steps">
+      <div class="loop-step active" id="ls0" onclick="setLoop(0)">
+        <span class="ls-icon">📥</span>
+        <span class="ls-name">Input</span>
+        <span class="ls-sub">Data in</span>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-step" id="ls1" onclick="setLoop(1)">
+        <span class="ls-icon">🔮</span>
+        <span class="ls-name">Predict</span>
+        <span class="ls-sub">Model guesses</span>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-step" id="ls2" onclick="setLoop(2)">
+        <span class="ls-icon">📏</span>
+        <span class="ls-name">Measure</span>
+        <span class="ls-sub">Loss function</span>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-step" id="ls3" onclick="setLoop(3)">
+        <span class="ls-icon">⚙️</span>
+        <span class="ls-name">Adjust</span>
+        <span class="ls-sub">Update weights</span>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-step" id="ls4" onclick="setLoop(4)">
+        <span class="ls-icon">🔁</span>
+        <span class="ls-name">Repeat</span>
+        <span class="ls-sub">Millions of times</span>
+      </div>
+    </div>
+    <div class="loop-detail" id="loop-detail">
+      <strong>Input:</strong> A training example is fed to the model — say, an email's text. The model has never seen this specific email before, but it has internal weights (numbers) from previous training that encode patterns it has already learned.
+    </div>
+    <div class="loop-progress">
+      <div class="lp-dot active" id="lp0"></div>
+      <div class="lp-dot" id="lp1"></div>
+      <div class="lp-dot" id="lp2"></div>
+      <div class="lp-dot" id="lp3"></div>
+      <div class="lp-dot" id="lp4"></div>
+    </div>
+  </div>
+
+  <hr>
+  <h3>The loss function — the model's compass</h3>
+  <h2>How wrong am I, exactly?</h2>
+  <p>The loss function is a mathematical formula that measures how far the model's prediction is from the correct answer. If the correct label is "spam" and the model said "not spam" with 90% confidence, the loss is high. If it said "spam" with 95% confidence, the loss is low. Training is the process of minimising this loss across all examples — the model gets incrementally better at being less wrong.</p>
+
+  <div class="callout amber">
+    <p><strong>Analogy:</strong> Imagine learning to shoot arrows. The loss function is the distance between where your arrow landed and the bullseye. Each shot you adjust your stance, grip, and aim slightly based on how you missed. Over thousands of shots, you converge on the technique that minimises the miss distance. That's gradient descent — the algorithm that adjusts model weights to reduce loss.</p>
+  </div>
+
+  <hr>
+  <h3>Overfitting — the most important failure mode</h3>
+  <h2>When a model memorises instead of learning</h2>
+  <p>Overfitting happens when a model learns its training data <em>too well</em> — including the noise, quirks, and random flukes — and fails to generalise to new data. An overfit model gets 99% accuracy on training data and 60% on real-world data. It has memorised the answers rather than learned the underlying pattern.</p>
+
+  <div class="callout red">
+    <p><strong>Classic example:</strong> A student who memorises past exam papers word-for-word but can't apply the concepts to a new question. High score on practice papers, poor score on the actual exam. Overfit models are exactly like this.</p>
+  </div>
+
+  <div class="callout green" style="margin-top:12px">
+    <p><strong>The fix:</strong> Use a held-out test set (data the model never sees during training) to measure real generalisation. Techniques like dropout, regularisation, and early stopping also help prevent overfitting.</p>
+  </div>
+
+  <hr>
+  <div class="cbre-box">
+    <div class="cbre-label">CBRE Connection</div>
+    <h2>Which ML type fits which CBRE problem?</h2>
+    <p>
+      <strong style="color:#e8f5f0">Supervised:</strong> <span style="color:#a8d5c2">Predicting lease renewal likelihood, scoring leads by deal probability, classifying property types from descriptions — anywhere you have historical outcomes to learn from.</span><br><br>
+      <strong style="color:#e8f5f0">Unsupervised:</strong> <span style="color:#a8d5c2">Segmenting the client base into natural groups, clustering markets by hidden characteristics, finding anomalies in property portfolio data.</span><br><br>
+      <strong style="color:#e8f5f0">Reinforcement Learning:</strong> <span style="color:#a8d5c2">Optimising dynamic pricing models, personalising content recommendations in client portals — tasks where the system learns from feedback over time.</span>
+    </p>
+  </div>
+
+  <div class="next-day">
+    <div class="nd-left">
+      <div class="nd-label">Up next · Day 4</div>
+      <div class="nd-title">Neural Networks Explained</div>
+      <div class="nd-sub">Layers, weights, and why depth matters</div>
+    </div>
+    <button class="nd-btn">See Day 4 →</button>
+  </div>
+</div>
+
+<!-- ===== INTERACTIVE ===== -->
+<div id="page-interactive" class="page">
+  <div class="hero">
+    <div class="eyebrow">Interactive</div>
+    <h1>See ML in action</h1>
+    <p class="subtitle">Two exercises: watch a model learn, then explore overfitting visually.</p>
+  </div>
+
+  <h3>Exercise 1 — A spam classifier learning from examples</h3>
+  <p style="margin-bottom:16px">This simulates a simple supervised learning classifier. It has been "trained" on the examples below. Type a new email and see how it classifies it — and why.</p>
+
+  <div class="ml-demo">
+    <h4>📧 Training Examples (what the model learned from)</h4>
+    <p>These labelled examples taught the model which patterns correlate with spam.</p>
+
+    <div id="training-examples"></div>
+
+    <div class="pred-area">
+      <p style="font-size:13px;font-weight:600;margin-bottom:8px;margin-top:16px">Try a new email — type anything:</p>
+      <textarea id="email-input" rows="2" placeholder="e.g. 'Congratulations! You have won a free prize. Click now!'"></textarea>
+      <button class="btn btn-primary" onclick="classify()">Classify →</button>
+      <div class="pred-result" id="pred-result"></div>
+    </div>
+  </div>
+
+  <hr>
+  <h3>Exercise 2 — Overfitting vs underfitting vs just right</h3>
+  <p style="margin-bottom:16px">Click each model to understand the trade-off between being too simple, too complex, and well-calibrated.</p>
+
+  <div class="overfit-wrap">
+    <h4>🏠 Predicting property prices from size — three models</h4>
+    <div class="curve-row">
+      <div class="curve-box" onclick="showCurve('under')">
+        <canvas id="c-under" width="160" height="90"></canvas>
+        <div class="c-label" style="color:var(--amber)">Underfit</div>
+        <div class="c-desc">Too simple — misses real patterns</div>
+      </div>
+      <div class="curve-box" onclick="showCurve('good')">
+        <canvas id="c-good" width="160" height="90"></canvas>
+        <div class="c-label" style="color:var(--green)">Just Right</div>
+        <div class="c-desc">Learns the pattern, generalises well</div>
+      </div>
+      <div class="curve-box" onclick="showCurve('over')">
+        <canvas id="c-over" width="160" height="90"></canvas>
+        <div class="c-label" style="color:var(--red)">Overfit</div>
+        <div class="c-desc">Memorised training data — fails on new data</div>
+      </div>
+    </div>
+    <div class="curve-detail" id="curve-detail"></div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <div class="eyebrow">Knowledge Check</div>
+    <h1>Day 3 Quiz</h1>
+    <p class="subtitle">5 questions. Machine learning fundamentals that come up in real AI conversations.</p>
+  </div>
+  <div id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <div class="score-num" id="score-num"></div>
+    <div style="font-size:15px;color:var(--muted);margin-top:4px">out of 5</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="btn btn-ghost" style="margin-top:20px" onclick="resetQuiz()">Retake Quiz</button>
+  </div>
+</div>
+
+<!-- ===== GLOSSARY ===== -->
+<div id="page-glossary" class="page">
+  <div class="hero">
+    <div class="eyebrow">Your Vocabulary</div>
+    <h1>Day 3 Key Terms</h1>
+    <p class="subtitle">10 more terms. You're now at 30 across three days.</p>
+  </div>
+  <div class="gloss-grid" id="gloss-grid"></div>
+  <div class="callout green" style="margin-top:28px">
+    <p><strong>Connect today back to Day 1:</strong> On Day 1 you learned that ML is a subset of AI. Today you learned how ML actually works — the loop of predict → measure → adjust. Tomorrow (Day 4) you'll see how neural networks implement this loop at massive scale.</p>
+  </div>
+</div>
+
+<script>
+// NAV
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// LEARNING TYPES
+let openType = null;
+function toggleType(id) {
+  document.querySelectorAll('.type-detail').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.type-card').forEach(c => { c.className = 'type-card'; });
+  if (openType !== id) {
+    document.getElementById('td-' + id).classList.add('show');
+    event.currentTarget.classList.add('selected-' + id);
+    openType = id;
+  } else { openType = null; }
+}
+
+// LOOP
+const loopData = [
+  { title: "Input", text: "A training example is fed to the model — for instance, an email's text. The model currently has internal weights (numbers) from previous training steps. These weights encode whatever patterns it has learned so far. At the start of training, weights are random — the model knows nothing." },
+  { title: "Predict", text: "The model processes the input through its layers and produces a prediction — 'I think this email is 73% likely to be spam.' At the start of training this prediction will be random and mostly wrong. That's expected. The model learns by making mistakes and correcting them." },
+  { title: "Measure Loss", text: "The loss function compares the prediction to the correct label and calculates the error. If the correct answer is 'spam' and the model said 'not spam' with 80% confidence, the loss is high. If it correctly said 'spam' with 90% confidence, the loss is low. Loss is the model's score — and training is about making this number as small as possible." },
+  { title: "Adjust Weights", text: "The model uses the loss to calculate how each internal weight contributed to the error, then nudges each weight slightly in the direction that would have reduced the loss. This process — called backpropagation and gradient descent — is the core mechanism of learning. Each adjustment is tiny, but done millions of times, the model converges on weights that produce accurate predictions." },
+  { title: "Repeat", text: "The loop runs again — on the next training example, or the same one from a new angle. A full pass through all training data is called an 'epoch'. Training typically runs for tens to hundreds of epochs, meaning each example is seen many times. For large language models, this process runs for weeks on thousands of specialised chips." },
+];
+
+function setLoop(i) {
+  document.querySelectorAll('.loop-step').forEach((s, j) => {
+    s.classList.toggle('active', j === i);
+  });
+  document.querySelectorAll('.lp-dot').forEach((d, j) => {
+    d.classList.toggle('active', j === i);
+  });
+  const d = loopData[i];
+  document.getElementById('loop-detail').innerHTML = `<strong>${d.title}:</strong> ${d.text}`;
+}
+
+// SPAM CLASSIFIER
+const trainingExamples = [
+  { text: "FREE MONEY! Click now to claim your prize!", label: "spam", spamWords: ["free","money","click","prize","claim"] },
+  { text: "Hi, are we still meeting tomorrow at 3pm?", label: "ham",  spamWords: [] },
+  { text: "URGENT: Your account will be suspended. Verify now!", label: "spam", spamWords: ["urgent","suspended","verify"] },
+  { text: "Please review the attached quarterly report.", label: "ham", spamWords: [] },
+  { text: "Congratulations! You've been selected for a FREE gift!", label: "spam", spamWords: ["congratulations","free","selected","gift"] },
+  { text: "Reminder: team standup is at 9am tomorrow.", label: "ham", spamWords: [] },
+];
+
+const spamSignals = ["free","money","click","prize","claim","urgent","winner","congratulations","selected","gift","verify","suspended","act now","limited time","exclusive offer","guarantee","risk free","no cost","discount","buy now"];
+
+const exContainer = document.getElementById('training-examples');
+trainingExamples.forEach(ex => {
+  const div = document.createElement('div');
+  div.className = 'example-row';
+  div.innerHTML = `
+    <span class="ex-icon">${ex.label === 'spam' ? '🚫' : '✉️'}</span>
+    <span class="ex-features">${ex.text}</span>
+    <span class="ex-label ${ex.label}">${ex.label.toUpperCase()}</span>
+  `;
+  exContainer.appendChild(div);
+});
+
+function classify() {
+  const text = document.getElementById('email-input').value.toLowerCase().trim();
+  if (!text) return;
+  const found = spamSignals.filter(w => text.includes(w));
+  const score = Math.min(found.length / 3, 1);
+  const isSpam = score > 0.3;
+  const result = document.getElementById('pred-result');
+  result.className = 'pred-result ' + (isSpam ? 'spam' : 'ham');
+  if (isSpam) {
+    result.innerHTML = `🚫 <strong>SPAM</strong> (confidence: ${Math.round(50 + score * 47)}%)<br><small>Triggered signals: ${found.length > 0 ? found.map(w => `"${w}"`).join(', ') : 'pattern match on tone'}</small>`;
+  } else {
+    result.innerHTML = `✅ <strong>NOT SPAM</strong> (confidence: ${Math.round(60 + (1-score) * 35)}%)<br><small>No strong spam signals detected in the text.</small>`;
+  }
+  result.style.display = 'block';
+}
+
+// CURVES
+function drawCurve(canvasId, type) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // data points (simulated property size vs price)
+  const pts = [
+    [20,70],[30,62],[40,53],[55,46],[65,38],[75,32],[90,25],[105,20],[115,15]
+  ];
+
+  // draw points
+  ctx.fillStyle = '#94a3b8';
+  pts.forEach(([x, y]) => {
+    ctx.beginPath();
+    ctx.arc(x * W/130, y * H/90, 3, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+
+  if (type === 'under') {
+    // flat line — underfits
+    ctx.strokeStyle = '#c47d0a';
+    ctx.beginPath();
+    ctx.moveTo(10, H * 0.5);
+    ctx.lineTo(W - 10, H * 0.5);
+    ctx.stroke();
+  } else if (type === 'good') {
+    // gentle curve — good fit
+    ctx.strokeStyle = '#1a8a52';
+    ctx.beginPath();
+    ctx.moveTo(10, H * 0.78);
+    ctx.bezierCurveTo(W*0.3, H*0.6, W*0.7, H*0.3, W-10, H*0.12);
+    ctx.stroke();
+  } else {
+    // wild curve — overfit
+    ctx.strokeStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.moveTo(10, H*0.72);
+    ctx.bezierCurveTo(W*0.15, H*0.2, W*0.25, H*0.9, W*0.4, H*0.45);
+    ctx.bezierCurveTo(W*0.55, H*0.1, W*0.65, H*0.8, W*0.78, H*0.3);
+    ctx.bezierCurveTo(W*0.88, H*0.05, W*0.95, H*0.2, W-5, H*0.1);
+    ctx.stroke();
+  }
+}
+
+const curveDetails = {
+  under: "This model is too simple — it drew a flat line through the data. It hasn't captured the real relationship between property size and price (larger properties cost more). It will perform poorly on both training data and new data. This is underfitting: the model doesn't have enough capacity or was stopped too early to learn the pattern.",
+  good:  "This model has learned the actual relationship — as property size increases, price tends to decrease per unit (diminishing returns). It captures the real pattern without chasing every random data point. Applied to new properties, it generalises well. This is the goal: a model that learns the signal, not the noise.",
+  over:  "This model passes through every single training point — but in doing so, it has learned the noise and random flukes in the data as if they were real patterns. It achieves 100% accuracy on training data but will perform terribly on any new property, because real data doesn't follow this wild curve. This is classic overfitting: great memory, no generalisation."
+};
+
+function showCurve(type) {
+  const det = document.getElementById('curve-detail');
+  det.textContent = curveDetails[type];
+  det.className = 'curve-detail show';
+}
+
+window.addEventListener('load', () => {
+  drawCurve('c-under', 'under');
+  drawCurve('c-good',  'good');
+  drawCurve('c-over',  'over');
+});
+
+// QUIZ
+const questions = [
+  { q: "What is the fundamental difference between supervised and unsupervised learning?",
+    opts: ["Supervised uses more data; unsupervised uses less", "Supervised learns from labelled examples; unsupervised finds patterns in unlabelled data", "Supervised is faster to train; unsupervised is more accurate", "Supervised uses neural networks; unsupervised uses rule-based systems"],
+    correct: 1,
+    feedback: "Exactly. Supervised learning needs correct answers (labels) for each training example. Unsupervised learning has no labels — it discovers structure in the data on its own. Both are valuable, but for different types of problems." },
+  { q: "What does the 'loss function' measure during ML training?",
+    opts: ["How much memory the model uses", "How long training has taken", "How wrong the model's prediction is compared to the correct answer", "How many parameters the model has"],
+    correct: 2,
+    feedback: "The loss function quantifies the error — the gap between prediction and truth. Training is the process of minimising this number across all training examples. Lower loss = better predictions." },
+  { q: "RLHF (Reinforcement Learning from Human Feedback) is used to train modern LLMs like Claude and ChatGPT. What does the human feedback do?",
+    opts: ["Provides more training data to memorise", "Acts as the reward signal — teaching the model which responses are helpful and safe", "Corrects spelling and grammar errors", "Speeds up the training process"],
+    correct: 1,
+    feedback: "In RLHF, human raters score model responses as better or worse. This feedback acts as the reward signal in a reinforcement learning loop — the model learns to produce responses that humans rate highly. This is how LLMs learn to be helpful, harmless, and honest." },
+  { q: "A model gets 98% accuracy on training data but only 61% on new, unseen data. What has happened?",
+    opts: ["The test data is too different from real-world data", "The model is underfitting", "The model is overfitting — it memorised training data instead of learning generalisable patterns", "The training set was too large"],
+    correct: 2,
+    feedback: "Classic overfitting. High training accuracy + low test accuracy = the model memorised the training data rather than learning the underlying pattern. It performs well on what it has seen and poorly on anything new." },
+  { q: "A property agency wants to group their properties into natural market segments without pre-defining the segments. Which ML type is most appropriate?",
+    opts: ["Supervised learning — train on historical sale outcomes", "Reinforcement learning — reward the model for correct segments", "Unsupervised learning — let the algorithm discover natural groupings", "Transfer learning — use a pre-trained model"],
+    correct: 2,
+    feedback: "Unsupervised learning — specifically clustering — is the right tool here. When you don't have pre-defined labels and want to discover natural structure in the data, unsupervised learning is the answer. Supervised learning requires labelled examples, which you don't have when you don't know the groups upfront." },
+];
+
+let answers = {};
+function buildQuiz() {
+  const c = document.getElementById('quiz-container');
+  c.innerHTML = ''; answers = {};
+  document.getElementById('quiz-score').style.display = 'none';
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `
+      <div class="q-text">Q${qi+1}. ${q.q}</div>
+      <div class="q-options">
+        ${q.opts.map((o,oi) => `<button class="q-opt" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join('')}
+      </div>
+      <div class="q-feedback" id="qf${qi}"></div>
+    `;
+    c.appendChild(div);
+  });
+}
+function answer(qi, oi) {
+  if (answers[qi] !== undefined) return;
+  answers[qi] = oi;
+  const q = questions[qi];
+  const ok = oi === q.correct;
+  q.opts.forEach((_,i) => {
+    const b = document.getElementById(`q${qi}o${i}`);
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === oi && !ok) b.classList.add('wrong');
+    else b.classList.add('reveal');
+  });
+  const fb = document.getElementById('qf' + qi);
+  fb.textContent = (ok ? '✓ ' : '✗ ') + q.feedback;
+  fb.className = 'q-feedback show ' + (ok ? 'ok' : 'no');
+  if (Object.keys(answers).length === questions.length) setTimeout(showScore, 600);
+}
+function showScore() {
+  const score = questions.filter((q,i) => answers[i] === q.correct).length;
+  const msgs = [
+    "Go back to the Lesson — focus on the three ML types and the learning loop. These are foundational.",
+    "A couple of gaps — review the type you found trickiest and try again.",
+    "Good foundation. Review the two you missed and you're ready for Day 4.",
+    "Strong — you have a real grasp of how ML works. Day 4 builds directly on this.",
+    "Perfect. You now understand how machines learn. Day 4 — neural networks — will feel natural. 🚀"
+  ];
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-msg').textContent = msgs[score];
+  document.getElementById('quiz-score').style.display = 'block';
+  document.getElementById('quiz-score').scrollIntoView({ behavior:'smooth', block:'center' });
+}
+function resetQuiz() { buildQuiz(); }
+buildQuiz();
+
+// GLOSSARY
+const glossary = [
+  { term: "Supervised Learning", def: "ML using labelled examples — the model learns to map inputs to correct outputs." },
+  { term: "Unsupervised Learning", def: "ML without labels — the algorithm discovers hidden patterns and groupings in data." },
+  { term: "Reinforcement Learning", def: "ML via trial, error, and reward signals. How AlphaGo and RLHF in LLMs work." },
+  { term: "Loss Function", def: "Measures how wrong the model's prediction is. Training minimises this number." },
+  { term: "Gradient Descent", def: "The algorithm that adjusts model weights in the direction that reduces loss." },
+  { term: "Backpropagation", def: "The method for calculating how much each weight contributed to the error, enabling targeted updates." },
+  { term: "Epoch", def: "One full pass through the entire training dataset during model training." },
+  { term: "Overfitting", def: "When a model memorises training data too closely and fails to generalise to new data." },
+  { term: "Underfitting", def: "When a model is too simple to capture real patterns — performs poorly on both training and new data." },
+  { term: "Generalisation", def: "A model's ability to perform well on data it has never seen before — the true measure of ML success." },
+];
+const gg = document.getElementById('gloss-grid');
+glossary.forEach(g => {
+  const d = document.createElement('div');
+  d.className = 'gloss-item';
+  d.innerHTML = `<div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div>`;
+  gg.appendChild(d);
+});
+</script>
+</body>
+</html>
