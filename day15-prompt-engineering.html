@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 15 · Prompt Engineering</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{--bg:#f6f8fa;--surface:#fff;--surface2:#eef1f5;--border:#dde2ea;--text:#181c24;--muted:#6b7588;--accent:#2d6be4;--green:#1a8a52;--amber:#c47d0a;--red:#c0392b;--purple:#6b3fa0;--cbre:#003f2d;--cbre-light:#006a4e;--cbre-accent:#17e88f;--sans:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+.topbar{background:var(--cbre);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.day-pill{background:var(--cbre-accent);color:var(--cbre);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--mono);}
+.topbar-title{font-size:15px;font-weight:700;color:white;}
+.topbar-sub{font-size:12px;color:rgba(255,255,255,0.5);margin-left:auto;}
+nav{display:flex;background:var(--surface);border-bottom:2px solid var(--border);padding:0 24px;overflow-x:auto;}
+.tab{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);border:none;background:transparent;font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.15s;}
+.tab:hover{color:var(--text);}.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.page{display:none;max-width:900px;margin:0 auto;padding:32px 24px 80px;}.page.active{display:block;}
+.hero{padding:32px 0 28px;}
+.hero-badge{display:inline-block;background:rgba(45,107,228,0.1);border:1px solid rgba(45,107,228,0.3);color:var(--accent);font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.hero h1 span{color:var(--accent);}
+.hero p{font-size:15px;color:var(--muted);margin-top:10px;max-width:520px;line-height:1.6;}
+.divider{display:flex;align-items:center;gap:12px;margin:28px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-text{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.highlight-box{border-radius:12px;padding:16px 20px;margin:14px 0;display:flex;align-items:flex-start;gap:14px;}
+.highlight-box.blue{background:#eff6ff;border:1px solid #bfdbfe;}
+.highlight-box.green{background:#f0fdf4;border:1px solid #bbf7d0;}
+.highlight-box.amber{background:#fffbeb;border:1px solid #fde68a;}
+.hb-icon{font-size:22px;flex-shrink:0;margin-top:2px;}
+.hb-text{font-size:14px;color:#3a4050;line-height:1.7;}
+.hb-text strong{color:var(--text);font-weight:700;}
+.technique-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;}
+@media(max-width:560px){.technique-grid{grid-template-columns:1fr;}}
+.technique-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all 0.2s;}
+.technique-card:hover,.technique-card.selected{border-color:var(--accent);background:#eff6ff;}
+.tc-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.tc-icon{font-size:24px;}.tc-name{font-size:15px;font-weight:700;}
+.tc-tag{font-size:10px;font-family:var(--mono);color:var(--accent);background:rgba(45,107,228,0.1);padding:2px 8px;border-radius:4px;}
+.tc-desc{font-size:13px;color:var(--muted);line-height:1.5;}
+.technique-detail{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:20px;margin:4px 0 16px;display:none;}
+.technique-detail.show{display:block;}
+.technique-detail h4{font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.technique-detail p{font-size:14px;color:#3a4050;line-height:1.7;margin-bottom:10px;}
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;}
+@media(max-width:560px){.ba-grid{grid-template-columns:1fr;}}
+.ba-card{border-radius:12px;padding:18px;border:1px solid var(--border);}
+.ba-card.before{background:#fef2f2;border-color:#fecaca;}
+.ba-card.after{background:#f0fdf4;border-color:#bbf7d0;}
+.ba-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;}
+.ba-card.before .ba-label{color:var(--red);}
+.ba-card.after .ba-label{color:var(--green);}
+.ba-prompt{font-size:13px;font-family:var(--mono);color:#3a4050;background:rgba(255,255,255,0.7);border-radius:6px;padding:10px;margin-bottom:8px;line-height:1.6;}
+.ba-result{font-size:12px;color:var(--muted);line-height:1.5;font-style:italic;}
+.antipattern-list{margin:16px 0;}
+.ap-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:10px;cursor:pointer;transition:all 0.15s;}
+.ap-item:hover{border-color:var(--red);}
+.ap-header{display:flex;align-items:center;gap:10px;}
+.ap-icon{font-size:18px;}.ap-text{font-size:14px;font-weight:600;flex:1;}.ap-toggle{font-size:12px;color:var(--muted);}
+.ap-reveal{font-size:13px;color:#3a4050;line-height:1.7;padding:10px 0 0 28px;display:none;}
+.ap-reveal.show{display:block;}.ap-reveal strong{color:var(--green);}
+.cbre-box{background:var(--cbre);border-radius:12px;padding:20px 24px;margin:20px 0;}
+.cbre-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cbre-accent);margin-bottom:8px;}
+.cbre-box h4{font-size:16px;font-weight:700;color:white;margin-bottom:12px;}
+.cbre-example-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:560px){.cbre-example-grid{grid-template-columns:1fr;}}
+.cbre-example{background:rgba(255,255,255,0.07);border-radius:8px;padding:12px;}
+.ce-icon{font-size:20px;margin-bottom:4px;display:block;}
+.ce-title{font-size:12px;font-weight:700;color:var(--cbre-accent);margin-bottom:3px;}
+.ce-desc{font-size:12px;color:#a8d5c2;line-height:1.5;}
+.prompt-builder{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:20px 0;}
+.pb-header{background:var(--surface2);padding:14px 20px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;color:var(--muted);}
+.pb-body{padding:20px;}
+.pb-section{margin-bottom:16px;}
+.pb-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.pl-badge{font-size:10px;background:rgba(45,107,228,0.1);color:var(--accent);padding:1px 7px;border-radius:3px;font-family:var(--mono);text-transform:none;letter-spacing:0;}
+.pb-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:13px;padding:10px 12px;resize:none;outline:none;transition:border-color 0.15s;}
+.pb-input:focus{border-color:var(--accent);}
+.pb-output{background:var(--cbre);border-radius:10px;padding:16px;margin-top:12px;}
+.pbo-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--cbre-accent);margin-bottom:8px;}
+.pbo-text{font-size:13px;color:#e8f5f0;line-height:1.75;white-space:pre-wrap;min-height:60px;}
+.quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;}
+.q-text{font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.5;}
+.q-options{display:flex;flex-direction:column;gap:8px;}
+.q-opt{padding:11px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--border);font-size:14px;background:var(--surface2);transition:all 0.15s;text-align:left;font-family:var(--sans);color:var(--text);}
+.q-opt:hover:not(:disabled){border-color:var(--accent);background:#eff6ff;}
+.q-opt.correct{background:#f0fdf4;border-color:var(--green);color:#166534;font-weight:600;}
+.q-opt.wrong{background:#fef2f2;border-color:var(--red);color:#991b1b;}
+.q-opt.reveal{opacity:0.4;}
+.q-feedback{margin-top:10px;font-size:13px;line-height:1.6;padding:10px 14px;border-radius:6px;display:none;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:#f0fdf4;color:#166534;}.q-feedback.no{background:#fef2f2;color:#991b1b;}
+.quiz-score{text-align:center;padding:32px;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:none;}
+.score-num{font-size:64px;font-weight:800;font-family:var(--mono);color:var(--accent);}
+.score-msg{font-size:15px;color:var(--muted);margin-top:12px;line-height:1.7;}
+.gloss-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+@media(max-width:560px){.gloss-grid{grid-template-columns:1fr;}}
+.gloss-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.gloss-term{font-size:12px;font-weight:700;font-family:var(--mono);color:var(--accent);margin-bottom:4px;}
+.gloss-def{font-size:13px;color:var(--muted);line-height:1.5;}
+.btn{padding:9px 18px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;border:none;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--accent);color:white;}.btn-primary:hover{background:#1a50c0;}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}.btn-ghost:hover{background:var(--border);}
+.next-day{background:var(--cbre);border-radius:12px;padding:22px 24px;display:flex;align-items:center;gap:20px;margin-top:40px;flex-wrap:wrap;}
+.nd-left{flex:1;min-width:200px;}
+.nd-label{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:5px;}
+.nd-title{font-size:18px;font-weight:700;color:white;}
+.nd-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-top:3px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner{width:14px;height:14px;border:2px solid rgba(45,107,228,0.3);border-top-color:var(--accent);border-radius:50%;animation:spin 0.6s linear infinite;display:inline-block;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="day-pill">DAY 15</span>
+  <span class="topbar-title">Prompt Engineering</span>
+  <span class="topbar-sub">Week 3 · Applied AI</span>
+</div>
+<nav>
+  <button class="tab active" onclick="show('learn')">📖 Learn</button>
+  <button class="tab" onclick="show('builder')">🔧 Prompt Builder</button>
+  <button class="tab" onclick="show('practice')">🎮 Practice</button>
+  <button class="tab" onclick="show('quiz')">⚡ Quiz</button>
+  <button class="tab" onclick="show('glossary')">📚 Glossary</button>
+</nav>
+
+<div id="page-learn" class="page active">
+  <div class="hero">
+    <div class="hero-badge">Day 15 · Prompt Engineering</div>
+    <h1>Talk to AI<br><span>like a pro</span></h1>
+    <p>The quality of your prompt determines the quality of your output. Prompt engineering is the fastest-ROI AI skill today.</p>
+  </div>
+  <div class="highlight-box blue">
+    <span class="hb-icon">🎯</span>
+    <div class="hb-text"><strong>The core insight:</strong> AI doesn't read your mind. Vague prompt = vague output. Specific, structured prompt = specific, useful output. This is a learnable skill — not luck.</div>
+  </div>
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">4 Core Techniques — click each</div><div class="divider-line"></div></div>
+  <div class="technique-grid" id="technique-grid"></div>
+  <div class="technique-detail" id="technique-detail"></div>
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">The anatomy of a great prompt</div><div class="divider-line"></div></div>
+  <div class="highlight-box green">
+    <span class="hb-icon">🏗</span>
+    <div class="hb-text"><strong>Every great prompt has 4 components:</strong><br><br>
+    <strong>Role</strong> — who should the AI be? ("You are a CBRE senior analyst...")<br>
+    <strong>Context</strong> — what's the situation? ("The client is a tech company considering...")<br>
+    <strong>Task</strong> — what exactly do you need? ("Write a 200-word executive summary...")<br>
+    <strong>Format</strong> — how should it look? ("Use bullet points. Include a risk section.")</div>
+  </div>
+  <div class="ba-grid">
+    <div class="ba-card before">
+      <div class="ba-label">❌ Weak prompt</div>
+      <div class="ba-prompt">Write something about the Canary Wharf office market</div>
+      <div class="ba-result">Output: Generic essay. No structure. No specific insights. Not usable.</div>
+    </div>
+    <div class="ba-card after">
+      <div class="ba-label">✅ Strong prompt</div>
+      <div class="ba-prompt">You are a CBRE research analyst. Write a 150-word market snapshot for Canary Wharf offices in Q3 2026. Include: current vacancy context, one key demand driver, one risk. Format as 3 short bullet points. Tone: confident, data-led.</div>
+      <div class="ba-result">Output: Sharp, structured, ready-to-use market snapshot.</div>
+    </div>
+  </div>
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">5 Anti-patterns to avoid — click each</div><div class="divider-line"></div></div>
+  <div class="antipattern-list" id="antipattern-list"></div>
+  <div class="cbre-box">
+    <div class="cbre-label">CBRE in Action</div>
+    <h4>Where prompt engineering saves hours at CBRE</h4>
+    <div class="cbre-example-grid">
+      <div class="cbre-example"><span class="ce-icon">📊</span><div class="ce-title">Market Reports</div><div class="ce-desc">A well-crafted prompt turns raw data into client-ready commentary in minutes, not hours.</div></div>
+      <div class="cbre-example"><span class="ce-icon">📄</span><div class="ce-title">Lease Abstraction</div><div class="ce-desc">System prompt tells Claude which fields to extract and in what format — consistent every time.</div></div>
+      <div class="cbre-example"><span class="ce-icon">📧</span><div class="ce-title">Client Emails</div><div class="ce-desc">Role + tone + context + length = emails that sound like you, not an AI.</div></div>
+      <div class="cbre-example"><span class="ce-icon">🏢</span><div class="ce-title">Pitchbooks</div><div class="ce-desc">Few-shot examples from past winning pitches teach the AI your house style instantly.</div></div>
+    </div>
+  </div>
+  <div class="next-day">
+    <div class="nd-left">
+      <div class="nd-label">Up next · Day 16</div>
+      <div class="nd-title">AI in the Enterprise</div>
+      <div class="nd-sub">How organisations actually adopt AI</div>
+    </div>
+  </div>
+</div>
+
+<div id="page-builder" class="page">
+  <div class="hero">
+    <div class="hero-badge">Prompt Builder</div>
+    <h1>Build a<br><span style="color:var(--accent)">CBRE prompt</span></h1>
+    <p>Fill in the 4 components. Watch a professional prompt assemble in real time — then send it to Claude.</p>
+  </div>
+  <div class="prompt-builder">
+    <div class="pb-header">🏗 Prompt Builder — fill in each section</div>
+    <div class="pb-body">
+      <div class="pb-section">
+        <div class="pb-label"><span>Role</span><span class="pl-badge">Who is the AI?</span></div>
+        <select class="pb-input" id="pb-role" onchange="buildPrompt()" style="cursor:pointer;">
+          <option value="">Select a role...</option>
+          <option value="You are a CBRE senior research analyst specialising in commercial real estate.">CBRE Research Analyst</option>
+          <option value="You are a CBRE capital markets broker with 15 years of investment deal experience.">Capital Markets Broker</option>
+          <option value="You are a CBRE lease advisory expert who specialises in complex lease negotiations.">Lease Advisory Expert</option>
+          <option value="You are a CBRE data analyst who communicates technical insights to non-technical stakeholders.">Data Analyst</option>
+          <option value="You are a CBRE client relationship manager drafting professional client communications.">Client Relationship Manager</option>
+        </select>
+      </div>
+      <div class="pb-section">
+        <div class="pb-label"><span>Context</span><span class="pl-badge">What's the situation?</span></div>
+        <textarea class="pb-input" id="pb-context" rows="2" placeholder="e.g. The client is a tech company considering leasing 50,000 sqft in Canary Wharf. They are comparing it to the City fringe market." oninput="buildPrompt()"></textarea>
+      </div>
+      <div class="pb-section">
+        <div class="pb-label"><span>Task</span><span class="pl-badge">What do you need?</span></div>
+        <textarea class="pb-input" id="pb-task" rows="2" placeholder="e.g. Write a 200-word market comparison summary highlighting 3 key differences between the two markets." oninput="buildPrompt()"></textarea>
+      </div>
+      <div class="pb-section">
+        <div class="pb-label"><span>Format</span><span class="pl-badge">How should it look?</span></div>
+        <select class="pb-input" id="pb-format" onchange="buildPrompt()" style="cursor:pointer;">
+          <option value="">Select output format...</option>
+          <option value="Format the response as 3 concise bullet points. No preamble.">3 bullet points</option>
+          <option value="Format as a short executive summary with a headline, 2 paragraphs, and a Key takeaway line.">Executive summary</option>
+          <option value="Format as a comparison table with columns: Factor | Option A | Option B.">Comparison table</option>
+          <option value="Format as numbered steps. Each step maximum 2 sentences.">Numbered steps</option>
+          <option value="Format as JSON with fields: headline, key_points (array of 3), risk, recommendation.">JSON output</option>
+        </select>
+      </div>
+      <div class="pb-output">
+        <div class="pbo-label">Your assembled prompt</div>
+        <div class="pbo-text" id="pb-output-text">Fill in the sections above to build your prompt...</div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:14px;width:100%" onclick="runPrompt()" id="pb-run-btn">
+        <span id="pb-run-label">▶ Send to Claude</span>
+      </button>
+      <div id="pb-response" style="margin-top:14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:14px;color:#3a4050;line-height:1.75;display:none;white-space:pre-wrap;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="page-practice" class="page">
+  <div class="hero">
+    <div class="hero-badge">Practice</div>
+    <h1>Rewrite<br><span style="color:var(--accent)">these prompts</span></h1>
+    <p>Five weak CBRE prompts. Rewrite each using Role + Context + Task + Format.</p>
+  </div>
+  <div id="practice-container"></div>
+</div>
+
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <div class="hero-badge">Knowledge Check</div>
+    <h1>Test<br><span style="color:var(--accent)">yourself</span></h1>
+    <p>5 questions — prompt engineering in CBRE scenarios.</p>
+  </div>
+  <div id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <div class="score-num" id="score-num"></div>
+    <div style="font-size:14px;color:var(--muted);margin-top:4px">out of 5</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="btn btn-ghost" style="margin-top:20px" onclick="resetQuiz()">↺ Try again</button>
+  </div>
+</div>
+
+<div id="page-glossary" class="page">
+  <div class="hero">
+    <div class="hero-badge">Your Vocabulary</div>
+    <h1>Day 15<br><span style="color:var(--accent)">Key Terms</span></h1>
+    <p>10 prompt engineering terms every AI user needs.</p>
+  </div>
+  <div class="gloss-grid" id="gloss-grid"></div>
+  <div class="highlight-box green" style="margin-top:24px">
+    <span class="hb-icon">💡</span>
+    <div class="hb-text"><strong>The fastest ROI in AI:</strong> Spending 10 minutes improving a prompt saves hours of editing output. The Prompt Builder is yours to keep — use it for any CBRE task.</div>
+  </div>
+</div>
+
+<script>
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');event.target.classList.add('active');}
+
+const techniques=[
+  {icon:'0️⃣',name:'Zero-shot',tag:'No examples',desc:'Just give the instruction. Works well for simple, clear tasks.',detail:'<h4>Zero-shot prompting</h4><p>Give the task with no examples — the model uses its training to figure out what you want.</p><p><strong>Best for:</strong> Clear, well-defined tasks where the format is obvious.</p><p><strong>CBRE example:</strong></p><div style="background:var(--surface);border-radius:6px;padding:10px;font-family:var(--mono);font-size:12px;margin-top:6px">"Summarise this lease clause in plain English in 2 sentences: [clause text]"</div>'},
+  {icon:'✏️',name:'Few-shot',tag:'Show examples',desc:'Provide 2-3 examples of what you want. The AI matches the pattern.',detail:'<h4>Few-shot prompting</h4><p>Show the model examples of inputs and desired outputs — it learns your style from the examples.</p><p><strong>Best for:</strong> Tasks with a specific format or tone — like CBRE market commentary style.</p><p><strong>CBRE example:</strong></p><div style="background:var(--surface);border-radius:6px;padding:10px;font-family:var(--mono);font-size:12px;margin-top:6px">Input: "Vacancy 8%, rents stable"<br>Output: "Market conditions remain balanced with vacancy holding at 8% and rents finding support at current levels."<br><br>Input: "Vacancy 15%, rents falling"<br>Output: [match this style]</div>'},
+  {icon:'🧠',name:'Chain-of-thought',tag:'Think step by step',desc:'Ask the model to reason through a problem before answering.',detail:'<h4>Chain-of-thought prompting</h4><p>Adding "think step by step" dramatically improves accuracy on complex problems — the model narrates its reasoning before committing to an answer.</p><p><strong>Best for:</strong> Analysis, calculations, multi-factor decisions.</p><p><strong>CBRE example:</strong></p><div style="background:var(--surface);border-radius:6px;padding:10px;font-family:var(--mono);font-size:12px;margin-top:6px">"A property is 50,000 sqft at £85/sqft, 5-year lease, 5% annual review. Think through the total rent year by year, then give me the total over the lease term."</div>'},
+  {icon:'🎭',name:'System prompt',tag:'Set the persona',desc:'Tell the AI who to be before the conversation starts. Sets tone, expertise, and behaviour.',detail:'<h4>System prompt</h4><p>A hidden instruction that runs before the conversation — sets the AI\'s persona, expertise, constraints, and output style.</p><p><strong>Best for:</strong> Any application where you want consistent behaviour — a customer-facing tool, a recurring report, a team workflow.</p><p><strong>CBRE example:</strong></p><div style="background:var(--surface);border-radius:6px;padding:10px;font-family:var(--mono);font-size:12px;margin-top:6px">"You are CBRE\'s lease review assistant. Extract key commercial terms from lease documents. Always output as JSON. Never give legal advice. Flag ambiguous clauses with [REVIEW NEEDED]."</div>'},
+];
+
+let selectedTech=null;
+const tg=document.getElementById('technique-grid');
+techniques.forEach((t,i)=>{
+  const card=document.createElement('div');
+  card.className='technique-card';
+  card.innerHTML=`<div class="tc-header"><span class="tc-icon">${t.icon}</span><span class="tc-name">${t.name}</span><span class="tc-tag">${t.tag}</span></div><div class="tc-desc">${t.desc}</div>`;
+  card.onclick=()=>{
+    const isSelected=card.classList.contains('selected');
+    document.querySelectorAll('.technique-card').forEach(c=>c.classList.remove('selected'));
+    const det=document.getElementById('technique-detail');
+    if(isSelected){det.classList.remove('show');return;}
+    card.classList.add('selected');det.innerHTML=t.detail;det.classList.add('show');
+  };
+  tg.appendChild(card);
+});
+
+const antipatterns=[
+  {icon:'🌫',text:'Being too vague — "Write something about this property"',reveal:'<strong>Fix:</strong> Specify format, length, audience, and purpose. "Write a 3-bullet market summary of this property for a client presentation. Audience: CFO. Tone: confident and data-led."'},
+  {icon:'📜',text:'Dumping a wall of text with no structure',reveal:'<strong>Fix:</strong> Use clear sections — Role → Context → Task → Format. Even line breaks help the model parse your intent.'},
+  {icon:'🤞',text:'Asking for everything in one prompt',reveal:'<strong>Fix:</strong> Break complex tasks into steps. First ask for an outline, review it, then ask for the full draft. Two-step prompting beats one vague mega-prompt every time.'},
+  {icon:'🔄',text:'Not iterating — accepting the first output',reveal:'<strong>Fix:</strong> Treat AI like a junior colleague. Give feedback: "Make this shorter." "Add a risk section." "Change the tone to be less formal." Each refinement takes 10 seconds.'},
+  {icon:'🚫',text:'No negative constraints — not saying what you don\'t want',reveal:'<strong>Fix:</strong> Tell the AI what to avoid. "Do not use jargon." "Do not include legal advice." "Do not recommend specific investments." Negative constraints are as powerful as positive ones.'},
+];
+
+const al=document.getElementById('antipattern-list');
+antipatterns.forEach((a,i)=>{
+  const item=document.createElement('div');
+  item.className='ap-item';
+  item.innerHTML=`<div class="ap-header" onclick="toggleAP(${i})"><span class="ap-icon">${a.icon}</span><span class="ap-text">${a.text}</span><span class="ap-toggle" id="apt${i}">Fix ↓</span></div><div class="ap-reveal" id="apr${i}">${a.reveal}</div>`;
+  al.appendChild(item);
+});
+function toggleAP(i){const r=document.getElementById('apr'+i),t=document.getElementById('apt'+i);const open=r.classList.contains('show');r.classList.toggle('show');t.textContent=open?'Fix ↓':'Close ↑';}
+
+function buildPrompt(){
+  const role=document.getElementById('pb-role').value;
+  const context=document.getElementById('pb-context').value.trim();
+  const task=document.getElementById('pb-task').value.trim();
+  const format=document.getElementById('pb-format').value;
+  let parts=[];
+  if(role)parts.push(role);
+  if(context)parts.push('\nContext: '+context);
+  if(task)parts.push('\nTask: '+task);
+  if(format)parts.push('\n'+format);
+  document.getElementById('pb-output-text').textContent=parts.length>0?parts.join(''):'Fill in the sections above to build your prompt...';
+}
+
+async function runPrompt(){
+  const prompt=document.getElementById('pb-output-text').textContent;
+  if(prompt==='Fill in the sections above to build your prompt...'){alert('Please fill in at least one section first.');return;}
+  const btn=document.getElementById('pb-run-btn');
+  const label=document.getElementById('pb-run-label');
+  btn.disabled=true;label.innerHTML='<span class="spinner"></span> Running…';
+  const resp=document.getElementById('pb-response');resp.style.display='none';
+  try{
+    const response=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await response.json();
+    resp.textContent=data.content?.map(b=>b.text||'').join('')||'No response.';
+    resp.style.display='block';
+  }catch(err){resp.textContent='Error: '+err.message;resp.style.display='block';}
+  btn.disabled=false;label.textContent='▶ Send to Claude';
+}
+
+const practiceItems=[
+  {weak:'Write a report about the office market',hint:'Add: role, specific market and timeframe, format, audience, length'},
+  {weak:'Help me with this lease',hint:'Add: what kind of help, which clause, what output format, any constraints'},
+  {weak:'Make this email better',hint:'Add: who it\'s to, what tone, what the goal is, what specifically to improve'},
+  {weak:'Analyse this property',hint:'Add: what type of analysis, which factors, output format, who will read it'},
+  {weak:'Summarise this document',hint:'Add: how long, what to focus on, format, audience, what to exclude'},
+];
+const pc=document.getElementById('practice-container');
+practiceItems.forEach((p,i)=>{
+  const div=document.createElement('div');
+  div.style.cssText='background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;';
+  div.innerHTML=`<div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">Prompt ${i+1} — Rewrite this</div><div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 14px;font-family:var(--mono);font-size:13px;color:var(--red);margin-bottom:10px">${p.weak}</div><div style="font-size:12px;color:var(--muted);margin-bottom:8px">💡 Hint: ${p.hint}</div><textarea style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:13px;padding:10px;resize:none;outline:none;min-height:80px;" placeholder="Rewrite using Role + Context + Task + Format..."></textarea>`;
+  pc.appendChild(div);
+});
+
+const questions=[
+  {q:"A CBRE analyst asks Claude: 'Write a market summary'. The output is generic and unusable. What is the most likely cause?",opts:["Claude doesn't know about commercial real estate","The prompt lacks role, context, task specifics, and format — it's too vague","The model needs to be fine-tuned on CBRE data","Chain-of-thought was not used"],correct:1,feedback:"Vague prompt = vague output. Without specifying who Claude should be, what context it's working in, what exactly is needed, and what format to use — the model has to guess. Adding the four components transforms the output."},
+  {q:"You want Claude to write CBRE market commentary in the exact style of past CBRE research reports. Which technique is most effective?",opts:["Zero-shot — describe the style in words","System prompt only","Few-shot — provide 2-3 examples of existing CBRE commentaries for Claude to match","Chain-of-thought — ask it to reason about CBRE's writing style"],correct:2,feedback:"Few-shot. When you want to match a specific style or format, showing examples is far more effective than describing the style in words. Two or three examples of existing CBRE research commentaries give Claude the exact pattern to replicate."},
+  {q:"You're building a Finish Line support chatbot. You want it to always respond helpfully, never give legal advice, and always output structured JSON. Where do you set these instructions?",opts:["In every user message","In the system prompt — set once, applies to every conversation","In the model's training data","In the temperature setting"],correct:1,feedback:"System prompt. This is exactly what system prompts are for — setting persistent behaviour, persona, constraints, and output format that apply to every interaction. Set it once and it runs consistently for all users."},
+  {q:"A CBRE broker asks Claude to calculate total rent liability over a 10-year lease with annual rent reviews. The first attempt gives a wrong answer. What technique should they try?",opts:["Use a different AI model","Add 'think step by step' — chain-of-thought forces the model to reason through each year before summing","Use few-shot with rent calculation examples","Shorten the prompt"],correct:1,feedback:"Chain-of-thought. For multi-step calculations, asking the model to 'think step by step' dramatically improves accuracy. The model narrates its working before committing to a final answer — catching errors it would otherwise make."},
+  {q:"Which of the following is a negative constraint and why is it useful?",opts:["'Write a 200-word summary' — specifies length","'Do not include legal advice or investment recommendations' — prevents unwanted content","'You are a CBRE analyst' — sets the persona","'Format as bullet points' — specifies output structure"],correct:1,feedback:"Negative constraints tell the model what NOT to do — as powerful as positive instructions. For a client-facing CBRE tool, 'do not include legal advice or investment recommendations' is critical for compliance. Without it, Claude might helpfully include exactly what you need to avoid."},
+];
+
+let answers={};
+function buildQuiz(){const c=document.getElementById('quiz-container');c.innerHTML='';answers={};document.getElementById('quiz-score').style.display='none';questions.forEach((q,qi)=>{const div=document.createElement('div');div.className='quiz-q';div.innerHTML=`<div class="q-text">Q${qi+1}. ${q.q}</div><div class="q-options">${q.opts.map((o,oi)=>`<button class="q-opt" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join('')}</div><div class="q-feedback" id="qf${qi}"></div>`;c.appendChild(div);});}
+function answer(qi,oi){if(answers[qi]!==undefined)return;answers[qi]=oi;const q=questions[qi],ok=oi===q.correct;q.opts.forEach((_,i)=>{const b=document.getElementById(`q${qi}o${i}`);b.disabled=true;if(i===q.correct)b.classList.add('correct');else if(i===oi&&!ok)b.classList.add('wrong');else b.classList.add('reveal');});const fb=document.getElementById('qf'+qi);fb.textContent=(ok?'✓ ':'✗ ')+q.feedback;fb.className='q-feedback show '+(ok?'ok':'no');if(Object.keys(answers).length===questions.length)setTimeout(showScore,600);}
+function showScore(){const score=questions.filter((q,i)=>answers[i]===q.correct).length;const msgs=['Revisit the Learn tab — focus on the 4-component framework and anti-patterns.','A couple of gaps — the Prompt Builder is the best way to build intuition.','Solid! You can write better prompts than most. Review what you missed.','Strong — prompt engineering is genuinely part of your toolkit now.','Perfect! You can get the best out of AI in any CBRE context. Day 16 awaits! 🚀'];document.getElementById('score-num').textContent=score;document.getElementById('score-msg').textContent=msgs[score];document.getElementById('quiz-score').style.display='block';document.getElementById('quiz-score').scrollIntoView({behavior:'smooth',block:'center'});}
+function resetQuiz(){buildQuiz();}
+
+const glossary=[
+  {term:"System Prompt",def:"A hidden instruction that sets the AI's persona, constraints, and behaviour before the conversation starts."},
+  {term:"Zero-shot",def:"Prompting with no examples — just the instruction. Works for clear, well-defined tasks."},
+  {term:"Few-shot",def:"Providing 2-3 examples in the prompt so the AI learns your desired style or format."},
+  {term:"Chain-of-thought",def:"Asking the model to reason step-by-step before answering. Improves accuracy on complex tasks."},
+  {term:"Temperature",def:"Controls randomness. Low (0.1) = focused, consistent. High (0.9) = creative, varied."},
+  {term:"Structured Output",def:"Asking for a specific format — JSON, table, bullet points — so the output is immediately usable."},
+  {term:"Persona",def:"The role you assign to the AI. 'You are a CBRE analyst' changes how it frames responses."},
+  {term:"Negative Constraint",def:"Telling the model what NOT to do. As important as positive instructions for quality control."},
+  {term:"Context Window",def:"The maximum text the model can process in one go. Limits how much context you can include."},
+  {term:"Iteration",def:"Refining outputs through follow-up prompts. First draft → feedback → improved version."},
+];
+const gg=document.getElementById('gloss-grid');
+glossary.forEach(g=>{const d=document.createElement('div');d.className='gloss-item';d.innerHTML=`<div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div>`;gg.appendChild(d);});
+buildQuiz();
+</script>
+</body>
+</html>
