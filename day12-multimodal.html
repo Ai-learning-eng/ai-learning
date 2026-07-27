@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 12 · Multimodal AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#f6f8fa;--surface:#fff;--surface2:#eef1f5;--border:#dde2ea;
+  --text:#181c24;--muted:#6b7588;--accent:#2d6be4;--green:#1a8a52;
+  --amber:#c47d0a;--red:#c0392b;--purple:#6b3fa0;
+  --cbre:#003f2d;--cbre-light:#006a4e;--cbre-accent:#17e88f;
+  --sans:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+.topbar{background:var(--cbre);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.day-pill{background:var(--cbre-accent);color:var(--cbre);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--mono);}
+.topbar-title{font-size:15px;font-weight:700;color:white;}
+.topbar-sub{font-size:12px;color:rgba(255,255,255,0.5);margin-left:auto;}
+nav{display:flex;background:var(--surface);border-bottom:2px solid var(--border);padding:0 24px;overflow-x:auto;}
+.tab{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);border:none;background:transparent;font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.page{display:none;max-width:900px;margin:0 auto;padding:32px 24px 80px;}
+.page.active{display:block;}
+.hero{padding:32px 0 28px;}
+.hero-badge{display:inline-block;background:rgba(45,107,228,0.1);border:1px solid rgba(45,107,228,0.3);color:var(--accent);font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.hero h1 span{color:var(--accent);}
+.hero p{font-size:15px;color:var(--muted);margin-top:10px;max-width:520px;line-height:1.6;}
+.divider{display:flex;align-items:center;gap:12px;margin:28px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-text{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.highlight-box{border-radius:12px;padding:16px 20px;margin:14px 0;display:flex;align-items:flex-start;gap:14px;}
+.highlight-box.blue{background:#eff6ff;border:1px solid #bfdbfe;}
+.highlight-box.green{background:#f0fdf4;border:1px solid #bbf7d0;}
+.highlight-box.amber{background:#fffbeb;border:1px solid #fde68a;}
+.hb-icon{font-size:22px;flex-shrink:0;margin-top:2px;}
+.hb-text{font-size:14px;color:#3a4050;line-height:1.7;}
+.hb-text strong{color:var(--text);font-weight:700;}
+/* MODALITY CARDS */
+.modality-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:20px 0;}
+.modality-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all 0.2s;}
+.modality-card:hover,.modality-card.selected{border-color:var(--accent);background:#eff6ff;transform:translateY(-2px);}
+.mod-icon{font-size:32px;margin-bottom:8px;display:block;}
+.mod-name{font-size:14px;font-weight:700;margin-bottom:4px;}
+.mod-desc{font-size:12px;color:var(--muted);}
+.modality-detail{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:18px;margin:4px 0 16px;font-size:14px;color:#3a4050;line-height:1.75;display:none;}
+.modality-detail.show{display:block;}
+/* USE CASE CARDS */
+.usecase-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;}
+@media(max-width:580px){.usecase-grid{grid-template-columns:1fr;}}
+.usecase-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:all 0.2s;}
+.usecase-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.08);}
+.uc-header{padding:14px 16px;display:flex;align-items:center;gap:10px;}
+.uc-icon{font-size:22px;}
+.uc-title{font-size:14px;font-weight:700;}
+.uc-body{padding:0 16px 14px;}
+.uc-input{background:var(--surface2);border-radius:6px;padding:10px;font-size:12px;color:#3a4050;margin-bottom:6px;}
+.uc-input .ui-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px;}
+.uc-arrow{text-align:center;font-size:16px;color:var(--muted);margin:4px 0;}
+.uc-output{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:10px;font-size:12px;color:#166534;}
+.uc-output .uo-label{font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px;}
+/* WEEK REVIEW */
+.week-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0;}
+@media(max-width:560px){.week-summary{grid-template-columns:1fr;}}
+.ws-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;gap:10px;align-items:flex-start;}
+.ws-day{font-size:10px;font-weight:700;font-family:var(--mono);color:var(--accent);flex-shrink:0;padding-top:2px;}
+.ws-title{font-size:13px;font-weight:700;margin-bottom:2px;}
+.ws-insight{font-size:12px;color:var(--muted);line-height:1.4;}
+/* CBRE */
+.cbre-box{background:var(--cbre);border-radius:12px;padding:20px 24px;margin:20px 0;}
+.cbre-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cbre-accent);margin-bottom:8px;}
+.cbre-box h4{font-size:16px;font-weight:700;color:white;margin-bottom:12px;}
+.cbre-example-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:560px){.cbre-example-grid{grid-template-columns:1fr;}}
+.cbre-example{background:rgba(255,255,255,0.07);border-radius:8px;padding:12px;}
+.ce-icon{font-size:20px;margin-bottom:4px;display:block;}
+.ce-title{font-size:12px;font-weight:700;color:var(--cbre-accent);margin-bottom:3px;}
+.ce-desc{font-size:12px;color:#a8d5c2;line-height:1.5;}
+/* QUIZ */
+.quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;}
+.q-text{font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.5;}
+.q-options{display:flex;flex-direction:column;gap:8px;}
+.q-opt{padding:11px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--border);font-size:14px;background:var(--surface2);transition:all 0.15s;text-align:left;font-family:var(--sans);color:var(--text);}
+.q-opt:hover:not(:disabled){border-color:var(--accent);background:#eff6ff;}
+.q-opt.correct{background:#f0fdf4;border-color:var(--green);color:#166534;font-weight:600;}
+.q-opt.wrong{background:#fef2f2;border-color:var(--red);color:#991b1b;}
+.q-opt.reveal{opacity:0.4;}
+.q-feedback{margin-top:10px;font-size:13px;line-height:1.6;padding:10px 14px;border-radius:6px;display:none;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:#f0fdf4;color:#166534;}
+.q-feedback.no{background:#fef2f2;color:#991b1b;}
+.quiz-score{text-align:center;padding:32px;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:none;}
+.score-num{font-size:64px;font-weight:800;font-family:var(--mono);color:var(--accent);}
+.score-msg{font-size:15px;color:var(--muted);margin-top:12px;line-height:1.7;}
+.gloss-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+@media(max-width:560px){.gloss-grid{grid-template-columns:1fr;}}
+.gloss-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.gloss-term{font-size:12px;font-weight:700;font-family:var(--mono);color:var(--accent);margin-bottom:4px;}
+.gloss-def{font-size:13px;color:var(--muted);line-height:1.5;}
+.btn{padding:9px 18px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;border:none;transition:all 0.15s;}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--border);}
+.next-week{background:linear-gradient(135deg,var(--cbre),var(--cbre-light));border-radius:14px;padding:28px;margin-top:40px;}
+.nw-badge{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--cbre-accent);margin-bottom:10px;}
+.nw-title{font-size:24px;font-weight:800;color:white;margin-bottom:8px;}
+.nw-sub{font-size:14px;color:rgba(255,255,255,0.6);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="day-pill">DAY 12</span>
+  <span class="topbar-title">Multimodal AI</span>
+  <span class="topbar-sub">Week 2 · How AI Works</span>
+</div>
+<nav>
+  <button class="tab active" onclick="show('learn')">📖 Learn</button>
+  <button class="tab" onclick="show('modalities')">🎨 Modalities</button>
+  <button class="tab" onclick="show('usecases')">🏢 CBRE Use Cases</button>
+  <button class="tab" onclick="show('quiz')">⚡ Quiz</button>
+  <button class="tab" onclick="show('glossary')">📚 Glossary</button>
+</nav>
+
+<!-- LEARN -->
+<div id="page-learn" class="page active">
+  <div class="hero">
+    <div class="hero-badge">Day 12 · Week 2</div>
+    <h1>AI that sees,<br><span>hears, and reads</span></h1>
+    <p>For years, AI was text-only. Multimodal AI breaks that barrier — combining vision, language, audio, and more in a single model. This is what makes modern AI feel genuinely intelligent.</p>
+  </div>
+
+  <div class="highlight-box blue">
+    <span class="hb-icon">🔑</span>
+    <div class="hb-text"><strong>What multimodal means:</strong> A single AI model that can accept and generate multiple types of data — text, images, audio, video, documents. GPT-4o can look at a property photo and write a listing. Claude can read a PDF floor plan and summarise it. These aren't different models — it's one model handling multiple modalities.</div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">How vision works in LLMs</div><div class="divider-line"></div></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;">
+      <div style="font-size:28px;margin-bottom:8px">🖼️</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px">Image → Patches</div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5">The image is split into small patches (e.g. 16×16 pixels each). Like tokenising text, but for pixels.</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;">
+      <div style="font-size:28px;margin-bottom:8px">🔢</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px">Patches → Embeddings</div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5">Each patch is encoded into a vector by a vision encoder (like a CNN or ViT). Same embedding space as text.</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;">
+      <div style="font-size:28px;margin-bottom:8px">🧠</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px">Joint Attention</div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5">Image patch embeddings and text token embeddings are processed together by the Transformer — vision and language attend to each other.</p>
+    </div>
+  </div>
+
+  <div class="highlight-box green">
+    <span class="hb-icon">💡</span>
+    <div class="hb-text"><strong>The key insight:</strong> Once you convert images into embeddings, they live in the same mathematical space as text embeddings. The Transformer architecture then handles them together — attention connects visual patches to words and vice versa. "What's in this image?" is the same architecture as "What does this sentence mean?"</div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">Input vs Output modalities</div><div class="divider-line"></div></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;">
+      <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:10px;">📥 Can understand (input)</div>
+      <ul style="list-style:none;">
+        <li style="font-size:13px;color:#3a4050;padding:3px 0">📝 Text — all languages</li>
+        <li style="font-size:13px;color:#3a4050;padding:3px 0">🖼️ Images — photos, charts, screenshots</li>
+        <li style="font-size:13px;color:#3a4050;padding:3px 0">📄 Documents — PDFs, Word, Excel</li>
+        <li style="font-size:13px;color:#3a4050;padding:3px 0">🎵 Audio — speech, sound (GPT-4o)</li>
+        <li style="font-size:13px;color:#3a4050;padding:3px 0">🎬 Video — frames and audio (Gemini)</li>
+      </ul>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;">
+      <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:10px;">📤 Can generate (output)</div>
+      <ul style="list-style:none;">
+        <li style="font-size:13px;color:#3a4050;padding:3px 0">📝 Text — always</li>
+        <li style="font-size:13px;color:#3a4050;padding:3px 0">🖼️ Images — DALL-E, Midjourney, Imagen</li>
+        <li style="font-size:13px;color:#3a4050;padding:3px 0">💻 Code — all major languages</li>
+        <li style="font-size:13px;color:#3a4050;padding:3px 0">🎵 Audio — speech synthesis</li>
+        <li style="font-size:13px;color:#3a4050;padding:3px 0">📊 Structured data — JSON, tables</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cbre-box">
+    <div class="cbre-label">CBRE Multimodal Opportunities</div>
+    <h4>Where vision + language creates the most value</h4>
+    <div class="cbre-example-grid">
+      <div class="cbre-example">
+        <span class="ce-icon">📸</span>
+        <div class="ce-title">Property Photo Analysis</div>
+        <div class="ce-desc">Upload a property photo → AI assesses condition (poor/average/good), identifies features (natural light, open plan), and drafts a marketing description automatically.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">📐</span>
+        <div class="ce-title">Floor Plan Interpretation</div>
+        <div class="ce-desc">Upload a floor plan image → AI calculates approximate area breakdown, identifies room types, flags unusual layouts, and outputs structured data.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">📊</span>
+        <div class="ce-title">Chart & Data Extraction</div>
+        <div class="ce-desc">Send a market report PDF → AI reads embedded charts and tables, extracts the data, and outputs it as structured JSON for analysis — no manual data entry.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">🗺️</span>
+        <div class="ce-title">Site & Location Analysis</div>
+        <div class="ce-desc">Send satellite or street view images → AI identifies surrounding amenities, assesses accessibility, flags planning constraints visible from the image.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="next-week">
+    <div class="nw-badge">🏆 Week 2 Complete!</div>
+    <div class="nw-title">You've finished the technical layer</div>
+    <div class="nw-sub">Tokens → Embeddings → Transformers → LLMs → Inference → Multimodal. Week 3 is Applied AI — where all of this becomes real business value.</div>
+  </div>
+</div>
+
+<!-- MODALITIES -->
+<div id="page-modalities" class="page">
+  <div class="hero">
+    <div class="hero-badge">Modalities Explorer</div>
+    <h1>Every modality<br><span style="color:var(--accent)">explained</span></h1>
+    <p>Click each modality to understand how it works and where it fits in CBRE's AI strategy.</p>
+  </div>
+
+  <div class="modality-grid" id="modality-grid"></div>
+  <div class="modality-detail" id="modality-detail"></div>
+
+  <div class="highlight-box amber">
+    <span class="hb-icon">⚠️</span>
+    <div class="hb-text"><strong>Not all models support all modalities.</strong> Claude can read images and documents but doesn't generate images. GPT-4o can understand audio in real time. Gemini 1.5 can process full video. Always check the specific model's capabilities before building a multimodal feature.</div>
+  </div>
+</div>
+
+<!-- CBRE USE CASES -->
+<div id="page-usecases" class="page">
+  <div class="hero">
+    <div class="hero-badge">CBRE Use Cases</div>
+    <h1>Vision + Language<br><span style="color:var(--accent)">at CBRE</span></h1>
+    <p>Concrete input → output examples of how multimodal AI would work in real CBRE workflows.</p>
+  </div>
+
+  <div class="usecase-grid" id="usecase-grid"></div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">Week 2 in review</div><div class="divider-line"></div></div>
+
+  <div class="week-summary" id="week-summary"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <div class="hero-badge">Knowledge Check</div>
+    <h1>Test<br><span style="color:var(--accent)">yourself</span></h1>
+    <p>5 questions on multimodal AI — the final topic of Week 2.</p>
+  </div>
+  <div id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <div class="score-num" id="score-num"></div>
+    <div style="font-size:14px;color:var(--muted);margin-top:4px">out of 5</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="btn btn-ghost" style="margin-top:20px" onclick="resetQuiz()">↺ Try again</button>
+  </div>
+</div>
+
+<!-- GLOSSARY -->
+<div id="page-glossary" class="page">
+  <div class="hero">
+    <div class="hero-badge">Your Vocabulary</div>
+    <h1>Day 12<br><span style="color:var(--accent)">Key Terms</span></h1>
+    <p>10 multimodal AI terms — Week 2 complete! 🎉</p>
+  </div>
+  <div class="gloss-grid" id="gloss-grid"></div>
+  <div class="highlight-box green" style="margin-top:24px">
+    <span class="hb-icon">🏆</span>
+    <div class="hb-text"><strong>Week 2 done!</strong> You now have full technical intuition — from tokens to multimodal. Days 13-14 (RAG and Agentic AI) build directly on this foundation. Week 3 is where everything becomes applied business value.</div>
+  </div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// MODALITIES
+const modalities=[
+  {icon:'📝',name:'Text',desc:'Natural language in/out',
+   detail:'<strong>Text</strong> is the foundation of all LLMs. Every model processes and generates text. Modern LLMs handle 100+ languages, code in all major programming languages, structured formats (JSON, CSV, Markdown), and domain-specific language (legal, medical, financial).<br><br><strong>CBRE applications:</strong> Lease abstraction, market reports, client emails, deal memos, meeting notes, property descriptions — text is the core of every CBRE AI use case.'},
+  {icon:'🖼️',name:'Images',desc:'Vision understanding and generation',
+   detail:'<strong>Image understanding</strong> (Claude, GPT-4o, Gemini): The model sees photos, screenshots, charts, diagrams, scanned documents. It can describe, analyse, extract data, and answer questions about visual content.<br><br><strong>Image generation</strong> (DALL-E, Midjourney, Stable Diffusion): Separate models generate images from text descriptions. These are distinct from language models.<br><br><strong>CBRE:</strong> Property photo assessment, floor plan analysis, chart data extraction, architectural visualisation.'},
+  {icon:'📄',name:'Documents',desc:'PDFs, Word, Excel natively',
+   detail:'<strong>Document understanding</strong> goes beyond image OCR. Claude and GPT-4o can process PDFs with complex layouts — multi-column text, tables, footnotes, embedded images — understanding structure and relationships, not just raw text.<br><br><strong>CBRE:</strong> This is one of the highest-value capabilities for CBRE. A 100-page lease PDF sent directly to Claude — the model reads the full structure, understands clause hierarchy, and extracts precisely what you ask for.'},
+  {icon:'🎵',name:'Audio',desc:'Speech recognition and synthesis',
+   detail:'<strong>Speech to text</strong> (Whisper, Google STT): Converts spoken language to text with high accuracy across languages. Enables transcription of calls, meetings, and property viewings.<br><br><strong>Text to speech</strong> (ElevenLabs, OpenAI TTS): Generates natural-sounding speech from text. Enables voice interfaces and accessibility features.<br><br><strong>Real-time audio</strong> (GPT-4o): Can have a live spoken conversation, processing and responding in real time — the foundation of AI voice assistants.'},
+  {icon:'🎬',name:'Video',desc:'Frame-by-frame understanding',
+   detail:'<strong>Video understanding</strong> (Gemini 1.5 Pro): Processes video as a sequence of frames plus audio. Can summarise a video, answer questions about specific moments, or extract information across the full duration.<br><br><strong>Current limitation:</strong> Video processing is expensive and slow. Most production use cases still break video into frames for image analysis.<br><br><strong>CBRE future use:</strong> Property tour video analysis, site visit recording summarisation, training video comprehension.'},
+  {icon:'📊',name:'Structured Data',desc:'Tables, JSON, databases',
+   detail:'<strong>Structured data</strong> understanding: LLMs can read CSV, Excel, JSON, and database query results natively — analysing trends, answering questions, and generating insights from tabular data.<br><br><strong>Code + data:</strong> GPT-4o\'s code interpreter can load a spreadsheet, write Python to analyse it, execute the code, and return charts and insights — a full data analysis workflow in one tool.<br><br><strong>CBRE:</strong> Portfolio performance analysis, comparable transaction tables, financial modelling, market data synthesis.'},
+];
+
+const mg=document.getElementById('modality-grid');
+const md=document.getElementById('modality-detail');
+modalities.forEach((m,i)=>{
+  const card=document.createElement('div');
+  card.className='modality-card';
+  card.innerHTML=`<span class="mod-icon">${m.icon}</span><div class="mod-name">${m.name}</div><div class="mod-desc">${m.desc}</div>`;
+  card.onclick=()=>{
+    const isOpen=card.classList.contains('selected');
+    document.querySelectorAll('.modality-card').forEach(c=>c.classList.remove('selected'));
+    if(isOpen){md.classList.remove('show');}
+    else{card.classList.add('selected');md.innerHTML=m.detail;md.classList.add('show');}
+  };
+  mg.appendChild(card);
+});
+
+// USE CASES
+const useCases=[
+  {icon:'📸',title:'Property Condition Report',
+   input:'INPUT: 12 property photos uploaded to Claude',
+   output:'OUTPUT: Structured condition report — Exterior: Good. Lobby: Requires refurbishment. Office floors: Good natural light, modern fit-out. Recommended works: reception area refit. Estimated cost range: £150-200k.'},
+  {icon:'📐',title:'Floor Plan Data Extraction',
+   input:'INPUT: Floor plan PDF image uploaded to GPT-4o',
+   output:'OUTPUT: {"total_area_sqft": 12400, "floors": 3, "offices": 24, "meeting_rooms": 6, "open_plan_areas": 2, "reception": true, "kitchen_areas": 3}'},
+  {icon:'📊',title:'Market Chart Extraction',
+   input:'INPUT: CBRE research report PDF with embedded bar charts',
+   output:'OUTPUT: Extracted data table — Prime rents (£/sqft): City 85, West End 120, Midtown 95, Southbank 75. Trend: +8% YoY across all submarkets. Source: CBRE Research Q3 2026.'},
+  {icon:'📋',title:'Meeting Transcription & Actions',
+   input:'INPUT: 45-minute client meeting audio recording',
+   output:'OUTPUT: Summary + Action Items — Client: FinServ Holdings, Topic: Canary Wharf lease renewal. Actions: [1] CBRE to provide comparable analysis by Friday (Owner: DC), [2] Client to confirm floor requirement (Owner: Client), [3] Legal to review break clause wording (Owner: Legal team)'},
+];
+
+const ug=document.getElementById('usecase-grid');
+useCases.forEach(u=>{
+  const card=document.createElement('div');
+  card.className='usecase-card';
+  card.innerHTML=`
+    <div class="uc-header"><span class="uc-icon">${u.icon}</span><span class="uc-title">${u.title}</span></div>
+    <div class="uc-body">
+      <div class="uc-input"><div class="ui-label">Input</div>${u.input}</div>
+      <div class="uc-arrow">↓ AI processes ↓</div>
+      <div class="uc-output"><div class="uo-label">Output</div>${u.output}</div>
+    </div>`;
+  ug.appendChild(card);
+});
+
+// WEEK SUMMARY
+const weekSummary=[
+  {day:'Day 8',title:'Tokenisation & Embeddings',insight:'Text → tokens → vectors. The foundation of how LLMs process meaning.'},
+  {day:'Day 9',title:'Transformers & Attention',insight:'"Attention Is All You Need" (2017) — every token attends to every other token simultaneously.'},
+  {day:'Day 10',title:'Large Language Models',insight:'Next token prediction at scale. Emergent capabilities. Training vs fine-tuning.'},
+  {day:'Day 11',title:'Inference & Deployment',insight:'Training once; inference billions of times. API vs private cloud. Caching saves cost.'},
+  {day:'Day 12',title:'Multimodal AI',insight:'Images, audio, video all become embeddings — same Transformer architecture handles them all.'},
+  {day:'Day 13',title:'RAG',insight:'Retrieval grounds LLMs in private knowledge. The most important enterprise AI pattern.'},
+  {day:'Day 14',title:'Agentic AI',insight:'Goal → plan → tools → observe → adapt. AI that acts, not just answers.'},
+];
+
+const ws=document.getElementById('week-summary');
+weekSummary.forEach(w=>{
+  const div=document.createElement('div');
+  div.className='ws-item';
+  div.innerHTML=`<div class="ws-day">${w.day}</div><div><div class="ws-title">${w.title}</div><div class="ws-insight">${w.insight}</div></div>`;
+  ws.appendChild(div);
+});
+
+// QUIZ
+const questions=[
+  {q:"How does a vision-language model like GPT-4o 'see' an image?",
+    opts:["It converts the image to a text description before processing","The image is split into patches, each encoded into an embedding vector, then processed alongside text embeddings by the Transformer","It stores a database of known images and matches by similarity","Images are converted to pixel brightness values fed directly into the neural network"],
+    correct:1,
+    feedback:"Patch embeddings. The image is divided into small patches (e.g. 16×16 pixels). Each patch is encoded into a vector by a vision encoder. These patch vectors live in the same embedding space as text token vectors — so the Transformer's attention mechanism can connect visual and textual information directly."},
+  {q:"A CBRE broker sends a property photo to Claude and asks 'What condition is this office in?' This is an example of:",
+    opts:["Image generation — Claude is creating a new image","Multimodal AI — Claude understands both the image and the text question together","Computer vision only — no language model involved","OCR — Claude is reading text from the image"],
+    correct:1,
+    feedback:"Multimodal AI — combining vision and language. Claude processes the image (visual modality) and the text question (language modality) together in a single model. The Transformer's attention mechanism connects visual features in the image to the concepts in the question, enabling a coherent visual answer."},
+  {q:"What is the key limitation of current multimodal AI that CBRE should know about?",
+    opts:["Multimodal models cannot process PDFs","Not all models support all modalities — Claude reads images but doesn't generate them; video processing is expensive; capabilities vary significantly between models","Multimodal AI only works in English","Images can only be processed if they are at least 1MB in size"],
+    correct:1,
+    feedback:"Modality support varies by model and is expensive for some. Claude can understand images/documents but doesn't generate images. GPT-4o handles real-time audio. Video processing via Gemini is possible but expensive. Always verify what a specific model supports before building a feature that depends on it."},
+  {q:"CBRE wants to automatically extract rent review dates from scanned lease PDFs (image-based, not searchable text). Which capability is needed?",
+    opts:["Standard text search — just search for 'rent review'","A multimodal model that can read and understand document images — recognising tables, clause structures, and handwritten annotations","An image generation model to recreate the document in digital form","A translation model to convert legal language to plain English"],
+    correct:1,
+    feedback:"Document understanding via multimodal AI. Scanned PDFs are images — there's no searchable text. A model like Claude or GPT-4o can process the image, understand the document layout and structure, and extract specific information even from complex multi-column legal formats with tables and footnotes."},
+  {q:"What does 'Vision Transformer' (ViT) refer to?",
+    opts:["A Transformer model that can only process visual data","Applying the Transformer architecture to images by treating image patches as tokens — the same architecture that works for text, applied to vision","A specialised graphics processing unit for AI","A tool for converting between different image formats"],
+    correct:1,
+    feedback:"Vision Transformer (ViT) applies the Transformer architecture to images by treating patches as tokens. Just as text is split into word pieces for Transformer processing, images are split into patches. Each patch gets an embedding, positional encoding is added, and the standard Transformer attention mechanism processes them — unifying vision and language under one architecture."},
+];
+
+let answers={};
+function buildQuiz(){
+  const c=document.getElementById('quiz-container');
+  c.innerHTML='';answers={};
+  document.getElementById('quiz-score').style.display='none';
+  questions.forEach((q,qi)=>{
+    const div=document.createElement('div');
+    div.className='quiz-q';
+    div.innerHTML=`<div class="q-text">Q${qi+1}. ${q.q}</div><div class="q-options">${q.opts.map((o,oi)=>`<button class="q-opt" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join('')}</div><div class="q-feedback" id="qf${qi}"></div>`;
+    c.appendChild(div);
+  });
+}
+function answer(qi,oi){
+  if(answers[qi]!==undefined)return;
+  answers[qi]=oi;
+  const q=questions[qi],ok=oi===q.correct;
+  q.opts.forEach((_,i)=>{const b=document.getElementById(`q${qi}o${i}`);b.disabled=true;if(i===q.correct)b.classList.add('correct');else if(i===oi&&!ok)b.classList.add('wrong');else b.classList.add('reveal');});
+  const fb=document.getElementById('qf'+qi);
+  fb.textContent=(ok?'✓ ':'✗ ')+q.feedback;
+  fb.className='q-feedback show '+(ok?'ok':'no');
+  if(Object.keys(answers).length===questions.length)setTimeout(showScore,600);
+}
+function showScore(){
+  const score=questions.filter((q,i)=>answers[i]===q.correct).length;
+  const msgs=['Revisit the Learn tab — focus on how vision works in LLMs and what modalities exist.','A couple of gaps — the Modalities and Use Cases tabs will fill them in.','Solid multimodal understanding. Review what you missed.','Strong — you can design and explain multimodal AI use cases for CBRE. Week 2 complete!','Perfect! Multimodal AI is yours. Week 2 is done — Week 3 (Applied AI) awaits! 🚀'];
+  document.getElementById('score-num').textContent=score;
+  document.getElementById('score-msg').textContent=msgs[score];
+  document.getElementById('quiz-score').style.display='block';
+  document.getElementById('quiz-score').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetQuiz(){buildQuiz();}
+
+const glossary=[
+  {term:"Multimodal AI",def:"A single AI model that processes multiple data types — text, images, audio, video, documents — together."},
+  {term:"Vision Transformer (ViT)",def:"Applying the Transformer architecture to images by treating image patches as tokens."},
+  {term:"Image Patch",def:"A small section of an image (e.g. 16×16 pixels) treated as a token for Transformer processing."},
+  {term:"Vision Encoder",def:"The component that converts image patches into embedding vectors compatible with the language model's embedding space."},
+  {term:"OCR",def:"Optical Character Recognition. Reading text from images. Modern LLMs go beyond OCR — they understand document structure and context."},
+  {term:"Document AI",def:"AI that understands complex document layouts — tables, multi-column text, footnotes — not just raw text extraction."},
+  {term:"Speech to Text",def:"Converting spoken audio to text. Whisper (OpenAI) is a leading open-source model."},
+  {term:"Text to Speech",def:"Generating natural-sounding speech from text. ElevenLabs and OpenAI TTS are leading options."},
+  {term:"Image Generation",def:"Creating new images from text descriptions. DALL-E, Midjourney, Stable Diffusion. Separate from image understanding."},
+  {term:"Cross-Modal Attention",def:"Attention mechanism that connects visual and textual information — allowing the model to answer questions about images."},
+];
+const gg=document.getElementById('gloss-grid');
+glossary.forEach(g=>{const d=document.createElement('div');d.className='gloss-item';d.innerHTML=`<div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div>`;gg.appendChild(d);});
+buildQuiz();
+</script>
+</body>
+</html>

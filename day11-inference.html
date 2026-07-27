@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 11 · Inference & Deployment</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#f6f8fa;--surface:#fff;--surface2:#eef1f5;--border:#dde2ea;
+  --text:#181c24;--muted:#6b7588;--accent:#2d6be4;--green:#1a8a52;
+  --amber:#c47d0a;--red:#c0392b;--purple:#6b3fa0;
+  --cbre:#003f2d;--cbre-light:#006a4e;--cbre-accent:#17e88f;
+  --sans:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+.topbar{background:var(--cbre);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.day-pill{background:var(--cbre-accent);color:var(--cbre);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--mono);}
+.topbar-title{font-size:15px;font-weight:700;color:white;}
+.topbar-sub{font-size:12px;color:rgba(255,255,255,0.5);margin-left:auto;}
+nav{display:flex;background:var(--surface);border-bottom:2px solid var(--border);padding:0 24px;overflow-x:auto;}
+.tab{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);border:none;background:transparent;font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.page{display:none;max-width:900px;margin:0 auto;padding:32px 24px 80px;}
+.page.active{display:block;}
+.hero{padding:32px 0 28px;}
+.hero-badge{display:inline-block;background:rgba(45,107,228,0.1);border:1px solid rgba(45,107,228,0.3);color:var(--accent);font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.hero h1 span{color:var(--accent);}
+.hero p{font-size:15px;color:var(--muted);margin-top:10px;max-width:520px;line-height:1.6;}
+.divider{display:flex;align-items:center;gap:12px;margin:28px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-text{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.highlight-box{border-radius:12px;padding:16px 20px;margin:14px 0;display:flex;align-items:flex-start;gap:14px;}
+.highlight-box.blue{background:#eff6ff;border:1px solid #bfdbfe;}
+.highlight-box.green{background:#f0fdf4;border:1px solid #bbf7d0;}
+.highlight-box.amber{background:#fffbeb;border:1px solid #fde68a;}
+.hb-icon{font-size:22px;flex-shrink:0;margin-top:2px;}
+.hb-text{font-size:14px;color:#3a4050;line-height:1.7;}
+.hb-text strong{color:var(--text);font-weight:700;}
+/* STEP CARDS */
+.step-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:20px 0;}
+.step-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;gap:14px;align-items:flex-start;cursor:pointer;transition:all 0.15s;}
+.step-item:hover{border-color:var(--accent);}
+.step-item.selected{border-color:var(--accent);background:#eff6ff;}
+.si-num{font-size:20px;font-weight:800;font-family:var(--mono);color:var(--accent);flex-shrink:0;min-width:28px;}
+.si-title{font-size:14px;font-weight:700;margin-bottom:3px;}
+.si-desc{font-size:13px;color:var(--muted);line-height:1.5;}
+.si-detail{background:var(--surface2);border-radius:6px;padding:10px;margin-top:8px;font-size:13px;color:#3a4050;line-height:1.7;display:none;}
+.si-detail.show{display:block;}
+/* COST CALC */
+.cost-calc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin:20px 0;}
+.cost-calc h4{font-size:15px;font-weight:700;margin-bottom:4px;}
+.cc-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.cc-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.cc-label{font-size:13px;font-weight:600;min-width:220px;}
+.cc-slider{flex:1;min-width:100px;accent-color:var(--accent);}
+.cc-val{font-family:var(--mono);font-size:13px;color:var(--accent);min-width:80px;text-align:right;}
+.cc-results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px;}
+@media(max-width:560px){.cc-results{grid-template-columns:1fr;}}
+.cc-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+.ccb-val{font-size:22px;font-weight:800;font-family:var(--mono);transition:color 0.3s;}
+.ccb-label{font-size:11px;color:var(--muted);margin-top:3px;}
+/* DEPLOY OPTIONS */
+.deploy-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;}
+@media(max-width:560px){.deploy-grid{grid-template-columns:1fr;}}
+.deploy-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all 0.2s;}
+.deploy-card:hover,.deploy-card.selected{border-color:var(--accent);background:#eff6ff;}
+.dc-icon{font-size:28px;margin-bottom:8px;display:block;}
+.dc-name{font-size:15px;font-weight:700;margin-bottom:5px;}
+.dc-desc{font-size:13px;color:var(--muted);line-height:1.5;}
+.deploy-detail{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:18px;margin:4px 0 16px;font-size:14px;color:#3a4050;line-height:1.75;display:none;}
+.deploy-detail.show{display:block;}
+/* CBRE */
+.cbre-box{background:var(--cbre);border-radius:12px;padding:20px 24px;margin:20px 0;}
+.cbre-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cbre-accent);margin-bottom:8px;}
+.cbre-box h4{font-size:16px;font-weight:700;color:white;margin-bottom:12px;}
+.cbre-example-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:560px){.cbre-example-grid{grid-template-columns:1fr;}}
+.cbre-example{background:rgba(255,255,255,0.07);border-radius:8px;padding:12px;}
+.ce-icon{font-size:20px;margin-bottom:4px;display:block;}
+.ce-title{font-size:12px;font-weight:700;color:var(--cbre-accent);margin-bottom:3px;}
+.ce-desc{font-size:12px;color:#a8d5c2;line-height:1.5;}
+/* QUIZ */
+.quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;}
+.q-text{font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.5;}
+.q-options{display:flex;flex-direction:column;gap:8px;}
+.q-opt{padding:11px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--border);font-size:14px;background:var(--surface2);transition:all 0.15s;text-align:left;font-family:var(--sans);color:var(--text);}
+.q-opt:hover:not(:disabled){border-color:var(--accent);background:#eff6ff;}
+.q-opt.correct{background:#f0fdf4;border-color:var(--green);color:#166534;font-weight:600;}
+.q-opt.wrong{background:#fef2f2;border-color:var(--red);color:#991b1b;}
+.q-opt.reveal{opacity:0.4;}
+.q-feedback{margin-top:10px;font-size:13px;line-height:1.6;padding:10px 14px;border-radius:6px;display:none;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:#f0fdf4;color:#166534;}
+.q-feedback.no{background:#fef2f2;color:#991b1b;}
+.quiz-score{text-align:center;padding:32px;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:none;}
+.score-num{font-size:64px;font-weight:800;font-family:var(--mono);color:var(--accent);}
+.score-msg{font-size:15px;color:var(--muted);margin-top:12px;line-height:1.7;}
+.gloss-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+@media(max-width:560px){.gloss-grid{grid-template-columns:1fr;}}
+.gloss-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.gloss-term{font-size:12px;font-weight:700;font-family:var(--mono);color:var(--accent);margin-bottom:4px;}
+.gloss-def{font-size:13px;color:var(--muted);line-height:1.5;}
+.btn{padding:9px 18px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;border:none;transition:all 0.15s;}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--border);}
+.next-day{background:var(--cbre);border-radius:12px;padding:22px 24px;display:flex;align-items:center;gap:20px;margin-top:40px;flex-wrap:wrap;}
+.nd-left{flex:1;min-width:200px;}
+.nd-label{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:5px;}
+.nd-title{font-size:18px;font-weight:700;color:white;}
+.nd-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-top:3px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="day-pill">DAY 11</span>
+  <span class="topbar-title">Inference & Deployment</span>
+  <span class="topbar-sub">Week 2 · How AI Works</span>
+</div>
+<nav>
+  <button class="tab active" onclick="show('learn')">📖 Learn</button>
+  <button class="tab" onclick="show('deploy')">🚀 Deployment Options</button>
+  <button class="tab" onclick="show('cost')">💰 Cost Calculator</button>
+  <button class="tab" onclick="show('quiz')">⚡ Quiz</button>
+  <button class="tab" onclick="show('glossary')">📚 Glossary</button>
+</nav>
+
+<!-- LEARN -->
+<div id="page-learn" class="page active">
+  <div class="hero">
+    <div class="hero-badge">Day 11 · Week 2</div>
+    <h1>How LLMs run<br><span>in production</span></h1>
+    <p>Training a model is a one-time event. Inference — running the model for real users — happens billions of times a day. Understanding how it works shapes every architectural and cost decision.</p>
+  </div>
+
+  <div class="highlight-box blue">
+    <span class="hb-icon">🔑</span>
+    <div class="hb-text"><strong>Training vs Inference:</strong> Training happens once — it costs millions, takes months, and runs on thousands of GPUs. Inference happens every time anyone sends a message — it must be fast, cheap, and available 24/7. These are completely different engineering challenges.</div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">What happens when you send a message — click each step</div><div class="divider-line"></div></div>
+
+  <div class="step-grid" id="step-grid"></div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">Key inference concepts</div><div class="divider-line"></div></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">⚡ Latency</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5">Time from sending a message to getting a response. LLMs stream tokens — you see words appear one by one rather than waiting for the full response. Typically 1-5 seconds for first token.</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">📊 Throughput</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5">How many requests the system can handle simultaneously. Critical for enterprise deployments — if 100 brokers use the tool at once, it must scale without degrading.</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">💰 Token Pricing</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5">APIs charge per token — both input (your prompt) and output (the response). Prompt engineering that reduces token count directly reduces cost. Monitoring usage is essential.</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🔄 Streaming</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5">Tokens are sent to the user as they're generated — not all at once. This is why Claude's responses appear word by word. Dramatically improves perceived responsiveness.</p>
+    </div>
+  </div>
+
+  <div class="cbre-box">
+    <div class="cbre-label">CBRE Deployment Decisions</div>
+    <h4>What matters when deploying AI at CBRE</h4>
+    <div class="cbre-example-grid">
+      <div class="cbre-example">
+        <span class="ce-icon">🔒</span>
+        <div class="ce-title">Data Residency</div>
+        <div class="ce-desc">Where are prompts processed? EU client data must stay in EU. Check your API provider's region settings — Anthropic and OpenAI both offer EU data residency for enterprise.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">📈</span>
+        <div class="ce-title">Rate Limits</div>
+        <div class="ce-desc">APIs limit requests per minute and tokens per day. For a CBRE tool used by 500 brokers, you need enterprise tier limits — not the standard developer plan.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">💰</span>
+        <div class="ce-title">Cost Monitoring</div>
+        <div class="ce-desc">A broker tool processing 50 requests/day × 500 brokers × £0.01/request = £2,500/day. Always model usage costs before deploying at scale.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">⚡</span>
+        <div class="ce-title">Caching</div>
+        <div class="ce-desc">For repeated queries (same FAQ, same lease clause), cache responses. Can reduce API costs by 40-60% in support chatbot scenarios like Finish Line.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="next-day">
+    <div class="nd-left">
+      <div class="nd-label">Up next · Day 12</div>
+      <div class="nd-title">Multimodal AI</div>
+      <div class="nd-sub">AI that sees, hears, and reads images</div>
+    </div>
+  </div>
+</div>
+
+<!-- DEPLOY -->
+<div id="page-deploy" class="page">
+  <div class="hero">
+    <div class="hero-badge">Deployment Options</div>
+    <h1>Where does<br><span style="color:var(--accent)">the model run?</span></h1>
+    <p>Four ways to deploy AI in an enterprise. Click each to understand the trade-offs.</p>
+  </div>
+
+  <div class="deploy-grid" id="deploy-grid"></div>
+  <div class="deploy-detail" id="deploy-detail"></div>
+
+  <div class="highlight-box amber">
+    <span class="hb-icon">💡</span>
+    <div class="hb-text"><strong>For most CBRE use cases:</strong> Managed API (Claude, GPT-4) is the right answer. Low upfront cost, no infrastructure to maintain, enterprise data agreements available. Only consider self-hosted if you have strict data sovereignty requirements that can't be met by API providers.</div>
+  </div>
+</div>
+
+<!-- COST CALCULATOR -->
+<div id="page-cost" class="page">
+  <div class="hero">
+    <div class="hero-badge">Cost Calculator</div>
+    <h1>Model your<br><span style="color:var(--accent)">API costs</span></h1>
+    <p>Adjust the sliders to estimate monthly API costs for a CBRE AI deployment.</p>
+  </div>
+
+  <div class="cost-calc">
+    <h4>💰 CBRE AI Cost Estimator</h4>
+    <div class="cc-sub">Based on Claude Sonnet pricing (~£0.003/1K input tokens, ~£0.015/1K output tokens)</div>
+
+    <div class="cc-row">
+      <span class="cc-label">Daily active users</span>
+      <input type="range" class="cc-slider" id="r-users" min="10" max="1000" value="100" oninput="calcCost()">
+      <span class="cc-val" id="rv-users">100</span>
+    </div>
+    <div class="cc-row">
+      <span class="cc-label">Queries per user per day</span>
+      <input type="range" class="cc-slider" id="r-queries" min="1" max="50" value="10" oninput="calcCost()">
+      <span class="cc-val" id="rv-queries">10</span>
+    </div>
+    <div class="cc-row">
+      <span class="cc-label">Avg input tokens per query</span>
+      <input type="range" class="cc-slider" id="r-input" min="100" max="10000" value="1000" oninput="calcCost()">
+      <span class="cc-val" id="rv-input">1,000</span>
+    </div>
+    <div class="cc-row">
+      <span class="cc-label">Avg output tokens per query</span>
+      <input type="range" class="cc-slider" id="r-output" min="50" max="2000" value="300" oninput="calcCost()">
+      <span class="cc-val" id="rv-output">300</span>
+    </div>
+
+    <div class="cc-results">
+      <div class="cc-box">
+        <div class="ccb-val" id="cv-daily" style="color:var(--accent)">—</div>
+        <div class="ccb-label">Daily cost (£)</div>
+      </div>
+      <div class="cc-box">
+        <div class="ccb-val" id="cv-monthly" style="color:var(--green)">—</div>
+        <div class="ccb-label">Monthly cost (£)</div>
+      </div>
+      <div class="cc-box">
+        <div class="ccb-val" id="cv-annual" style="color:var(--cbre)">—</div>
+        <div class="ccb-label">Annual cost (£)</div>
+      </div>
+    </div>
+    <div id="cost-insight" style="margin-top:14px;font-size:13px;color:var(--muted);line-height:1.6;padding:12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);"></div>
+  </div>
+
+  <div class="highlight-box green">
+    <span class="hb-icon">💡</span>
+    <div class="hb-text"><strong>Cost optimisation tips:</strong><br>• Use smaller models (Haiku, GPT-4o-mini) for simple tasks — 10-20x cheaper<br>• Cache repeated queries — reduces calls by 40-60%<br>• Trim prompts — every 100 tokens saved = real £ saved at scale<br>• Batch overnight processing where real-time isn't needed</div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <div class="hero-badge">Knowledge Check</div>
+    <h1>Test<br><span style="color:var(--accent)">yourself</span></h1>
+    <p>5 questions on inference, deployment, and costs.</p>
+  </div>
+  <div id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <div class="score-num" id="score-num"></div>
+    <div style="font-size:14px;color:var(--muted);margin-top:4px">out of 5</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="btn btn-ghost" style="margin-top:20px" onclick="resetQuiz()">↺ Try again</button>
+  </div>
+</div>
+
+<!-- GLOSSARY -->
+<div id="page-glossary" class="page">
+  <div class="hero">
+    <div class="hero-badge">Your Vocabulary</div>
+    <h1>Day 11<br><span style="color:var(--accent)">Key Terms</span></h1>
+    <p>10 inference and deployment terms every AI project owner needs.</p>
+  </div>
+  <div class="gloss-grid" id="gloss-grid"></div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// STEPS
+const steps=[
+  {num:'1',title:'Tokenise the prompt',desc:'Your message is split into tokens and converted to IDs.',
+   detail:'Your input text is tokenised using the same tokeniser used during training. Each token gets an integer ID from the model\'s vocabulary (~100,000 entries). A 200-word prompt becomes ~250 tokens. This step takes milliseconds.'},
+  {num:'2',title:'Load into GPU memory',desc:'The model weights and your token embeddings are loaded onto GPU.',
+   detail:'Modern LLMs are too large to fit on a single GPU. GPT-4 requires ~40 A100 GPUs just to hold the weights. Serving infrastructure uses techniques like tensor parallelism to split the model across multiple GPUs. This is why inference at scale requires specialised hardware.'},
+  {num:'3',title:'Forward pass through Transformer layers',desc:'Your tokens flow through all layers — attention, feed-forward, normalisation.',
+   detail:'Each token passes through every layer of the Transformer: multi-head attention computes relationships between all tokens, feed-forward networks transform each token, layer norm stabilises activations. For Claude (96 layers), this happens 96 times. This is the computationally expensive step.'},
+  {num:'4',title:'Sample the next token',desc:'The final layer outputs probabilities over the entire vocabulary. One token is sampled.',
+   detail:'The last layer produces a probability distribution over all ~100,000 possible next tokens. Temperature controls how this is sampled — low temperature = pick the most likely token deterministically; high temperature = sample more randomly. One token is selected and added to the sequence.'},
+  {num:'5',title:'Repeat until done',desc:'The model generates one token at a time until it hits a stop condition.',
+   detail:'The newly generated token is appended to the context and the whole process repeats — this is called autoregressive generation. A 300-token response requires 300 separate forward passes. This is why generation speed is measured in tokens per second. Claude generates ~80-120 tokens/second.'},
+  {num:'6',title:'Stream to user',desc:'Tokens are sent to the user as they\'re generated — you see the response appear word by word.',
+   detail:'Rather than waiting for the full response, tokens are streamed to the client immediately. This dramatically improves perceived responsiveness — you see Claude starting to respond in ~1 second rather than waiting 15 seconds for a full response. Streaming is now standard for all production LLM deployments.'},
+];
+
+const sg=document.getElementById('step-grid');
+steps.forEach((s,i)=>{
+  const div=document.createElement('div');
+  div.className='step-item';
+  div.innerHTML=`<div class="si-num">${s.num}</div><div><div class="si-title">${s.title}</div><div class="si-desc">${s.desc}</div><div class="si-detail" id="si${i}">${s.detail}</div></div>`;
+  div.onclick=()=>{
+    const det=document.getElementById('si'+i);
+    const isOpen=det.classList.contains('show');
+    document.querySelectorAll('.si-detail').forEach(d=>d.classList.remove('show'));
+    document.querySelectorAll('.step-item').forEach(s=>s.classList.remove('selected'));
+    if(!isOpen){det.classList.add('show');div.classList.add('selected');}
+  };
+  sg.appendChild(div);
+});
+
+// DEPLOY OPTIONS
+const deployOptions=[
+  {icon:'☁️',name:'Managed API',desc:'Call Claude/GPT-4/Gemini via API. Provider handles all infrastructure.',
+   detail:'<strong>How it works:</strong> You send HTTP requests to Anthropic/OpenAI/Google. They handle GPUs, scaling, uptime, and updates. You pay per token used.<br><br><strong>Pros:</strong> Zero infrastructure cost. Always on the latest model. Scales instantly. Enterprise data agreements available.<br><br><strong>Cons:</strong> Data leaves your network (mitigated by enterprise agreements). Ongoing per-token cost. Vendor dependency.<br><br><strong>CBRE verdict:</strong> Right choice for 90% of use cases. Start here.'},
+  {icon:'🏢',name:'Private Cloud',desc:'Deploy a model on your own cloud infrastructure (AWS, Azure, GCP).',
+   detail:'<strong>How it works:</strong> You deploy an open-source model (Llama, Mistral) or a licensed model on your own cloud account. Your data never leaves your cloud environment.<br><br><strong>Pros:</strong> Full data sovereignty. Predictable costs at high volume. Can be customised.<br><br><strong>Cons:</strong> Significant engineering effort. You manage scaling, updates, and reliability. Open-source models are behind frontier models in capability.<br><br><strong>CBRE verdict:</strong> Consider for high-volume, sensitive data use cases where API cost would be very high.'},
+  {icon:'🖥️',name:'On-Premise',desc:'Run the model entirely within your own data centre.',
+   detail:'<strong>How it works:</strong> Physical GPU servers in your data centre running the model. Maximum data control — nothing leaves your network.<br><br><strong>Pros:</strong> Absolute data sovereignty. Works in air-gapped environments. No API dependencies.<br><br><strong>Cons:</strong> Very high capital cost (£500K+ for frontier-capable hardware). Significant operational overhead. Models are smaller due to hardware constraints.<br><br><strong>CBRE verdict:</strong> Only for classified/regulatory environments that prohibit cloud. Not recommended for standard enterprise use.'},
+  {icon:'🔧',name:'Fine-tuned Deployment',desc:'A foundation model fine-tuned on CBRE-specific data, then deployed.',
+   detail:'<strong>How it works:</strong> Start with a foundation model (Claude, Llama), fine-tune on CBRE data (lease documents, market reports, deal data), then deploy via API or private cloud.<br><br><strong>Pros:</strong> Domain-specific performance improvements. Consistent output style. Smaller model can achieve comparable results to larger generic model.<br><br><strong>Cons:</strong> Fine-tuning cost (£10-100K+). Retraining required when base model updates. Data preparation effort.<br><br><strong>CBRE verdict:</strong> Valuable for high-volume, specific tasks (lease abstraction, property classification) once you\'ve validated the use case with a generic model first.'},
+];
+
+const dg=document.getElementById('deploy-grid');
+const dd=document.getElementById('deploy-detail');
+deployOptions.forEach((d,i)=>{
+  const card=document.createElement('div');
+  card.className='deploy-card';
+  card.innerHTML=`<span class="dc-icon">${d.icon}</span><div class="dc-name">${d.name}</div><div class="dc-desc">${d.desc}</div>`;
+  card.onclick=()=>{
+    const isOpen=card.classList.contains('selected');
+    document.querySelectorAll('.deploy-card').forEach(c=>c.classList.remove('selected'));
+    if(isOpen){dd.classList.remove('show');}
+    else{card.classList.add('selected');dd.innerHTML=d.detail;dd.classList.add('show');}
+  };
+  dg.appendChild(card);
+});
+
+// COST CALC
+function calcCost(){
+  const users=parseInt(document.getElementById('r-users').value);
+  const queries=parseInt(document.getElementById('r-queries').value);
+  const input=parseInt(document.getElementById('r-input').value);
+  const output=parseInt(document.getElementById('r-output').value);
+  document.getElementById('rv-users').textContent=users;
+  document.getElementById('rv-queries').textContent=queries;
+  document.getElementById('rv-input').textContent=input.toLocaleString();
+  document.getElementById('rv-output').textContent=output.toLocaleString();
+  const dailyInputTokens=users*queries*input;
+  const dailyOutputTokens=users*queries*output;
+  const dailyCost=(dailyInputTokens/1000*0.003)+(dailyOutputTokens/1000*0.015);
+  const monthlyCost=dailyCost*22;
+  const annualCost=dailyCost*264;
+  document.getElementById('cv-daily').textContent='£'+dailyCost.toFixed(2);
+  document.getElementById('cv-monthly').textContent='£'+monthlyCost.toFixed(0);
+  document.getElementById('cv-annual').textContent='£'+annualCost.toFixed(0);
+  let insight='';
+  if(annualCost<5000) insight='Very cost-effective. This level of usage is easily justified by time savings from even modest productivity improvements.';
+  else if(annualCost<50000) insight='Moderate cost. At this level, ensure you\'ve modelled the ROI — time savings should comfortably exceed the API spend. Consider using a smaller model for simpler queries.';
+  else insight='Significant cost at this scale. Evaluate whether a private cloud deployment or fine-tuned smaller model would reduce costs while maintaining quality. Also consider aggressive caching.';
+  document.getElementById('cost-insight').textContent=insight;
+}
+calcCost();
+
+// QUIZ
+const questions=[
+  {q:"What is the key difference between training and inference in LLMs?",
+    opts:["Training is done by the user; inference is done by the AI lab","Training happens once at enormous cost; inference happens every time a user sends a message and must be fast and cheap","Training uses GPUs; inference uses CPUs","Training requires internet access; inference works offline"],
+    correct:1,
+    feedback:"Training is a one-time event costing millions and taking months. Inference is the ongoing operational challenge — running the model for real users, billions of times a day, at low latency and cost. They require completely different engineering solutions."},
+  {q:"Why do LLM responses appear word by word rather than all at once?",
+    opts:["It's a design choice to look more human-like","LLMs generate one token at a time autoregressively — streaming sends each token to the user immediately rather than waiting for the full response","The internet connection is too slow for instant delivery","Each word requires a separate API call"],
+    correct:1,
+    feedback:"Autoregressive generation + streaming. LLMs must generate tokens one at a time — each token is sampled from the output distribution, then fed back as input for the next token. Streaming sends each token to the user immediately, giving a much better experience than waiting 15+ seconds for a full response."},
+  {q:"CBRE is deploying a lease Q&A tool for 200 brokers. Each makes ~15 queries/day with ~2,000 input tokens and ~400 output tokens. What is the approximate monthly API cost at £0.003/1K input and £0.015/1K output tokens?",
+    opts:["~£500","~£3,600","~£36,000","~£360"],
+    correct:1,
+    feedback:"200 × 15 × 22 days = 66,000 queries/month. Input: 66,000 × 2,000 = 132M tokens × £0.003/1K = £396. Output: 66,000 × 400 = 26.4M tokens × £0.015/1K = £396. Total ≈ £792/month. Still very cost-effective — likely saving 10-20x that in time."},
+  {q:"Which deployment option gives CBRE maximum data sovereignty — ensuring no data leaves their own network?",
+    opts:["Managed API with enterprise data agreement","Private cloud on AWS or Azure","On-premise deployment in CBRE's own data centre","Fine-tuned model via API"],
+    correct:2,
+    feedback:"On-premise deployment. Data never leaves CBRE's physical network. However, this comes with very high capital costs (£500K+ hardware), significant operational overhead, and smaller models than frontier APIs. It's only justified for environments with strict regulatory requirements that prohibit cloud processing."},
+  {q:"A CBRE support chatbot answers the same 20 FAQs repeatedly. What technique most directly reduces API costs?",
+    opts:["Upgrading to a more powerful model","Response caching — storing answers to repeated queries and serving them without API calls","Increasing the temperature setting","Using a larger context window"],
+    correct:1,
+    feedback:"Caching. If the same FAQ is asked 100 times a day, caching the response means only 1 API call instead of 100 — a 99% cost reduction for that query. In support chatbot scenarios, caching can reduce total API costs by 40-60%. The Finish Line chatbot is a perfect candidate for aggressive caching."},
+];
+
+let answers={};
+function buildQuiz(){
+  const c=document.getElementById('quiz-container');
+  c.innerHTML='';answers={};
+  document.getElementById('quiz-score').style.display='none';
+  questions.forEach((q,qi)=>{
+    const div=document.createElement('div');
+    div.className='quiz-q';
+    div.innerHTML=`<div class="q-text">Q${qi+1}. ${q.q}</div><div class="q-options">${q.opts.map((o,oi)=>`<button class="q-opt" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join('')}</div><div class="q-feedback" id="qf${qi}"></div>`;
+    c.appendChild(div);
+  });
+}
+function answer(qi,oi){
+  if(answers[qi]!==undefined)return;
+  answers[qi]=oi;
+  const q=questions[qi],ok=oi===q.correct;
+  q.opts.forEach((_,i)=>{const b=document.getElementById(`q${qi}o${i}`);b.disabled=true;if(i===q.correct)b.classList.add('correct');else if(i===oi&&!ok)b.classList.add('wrong');else b.classList.add('reveal');});
+  const fb=document.getElementById('qf'+qi);
+  fb.textContent=(ok?'✓ ':'✗ ')+q.feedback;
+  fb.className='q-feedback show '+(ok?'ok':'no');
+  if(Object.keys(answers).length===questions.length)setTimeout(showScore,600);
+}
+function showScore(){
+  const score=questions.filter((q,i)=>answers[i]===q.correct).length;
+  const msgs=['Revisit the Learn tab — focus on training vs inference and the deployment options.','A couple of gaps — the Deployment and Cost Calculator tabs will fill them in.','Solid understanding of inference and deployment. Review what you missed.','Strong — you can make real deployment and cost decisions for CBRE AI projects. Day 12 awaits!','Perfect! Inference and deployment are yours. You can now plan and cost any AI deployment. 🚀'];
+  document.getElementById('score-num').textContent=score;
+  document.getElementById('score-msg').textContent=msgs[score];
+  document.getElementById('quiz-score').style.display='block';
+  document.getElementById('quiz-score').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetQuiz(){buildQuiz();}
+
+const glossary=[
+  {term:"Inference",def:"Running a trained model to generate output. Happens every time a user sends a message."},
+  {term:"Latency",def:"Time from sending a message to receiving the first token of response. Typically 1-5 seconds for frontier LLMs."},
+  {term:"Throughput",def:"Number of requests the system can handle simultaneously. Critical for enterprise-scale deployments."},
+  {term:"Streaming",def:"Sending tokens to the user as they're generated rather than waiting for the complete response."},
+  {term:"Autoregressive",def:"Generating one token at a time, feeding each output back as input for the next token."},
+  {term:"Token Pricing",def:"API cost model: charge per input token (prompt) and output token (response). Typically £0.001-0.02 per 1K tokens."},
+  {term:"Rate Limiting",def:"API restrictions on requests per minute or tokens per day. Enterprise tiers have higher limits."},
+  {term:"Caching",def:"Storing responses to repeated queries. Can reduce API costs by 40-60% for FAQ-heavy use cases."},
+  {term:"Data Residency",def:"Where data is processed and stored. Critical for GDPR compliance — EU data must stay in EU."},
+  {term:"Fine-tuning",def:"Additional training on domain-specific data after pre-training. Improves performance on specialised tasks."},
+];
+const gg=document.getElementById('gloss-grid');
+glossary.forEach(g=>{const d=document.createElement('div');d.className='gloss-item';d.innerHTML=`<div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div>`;gg.appendChild(d);});
+buildQuiz();
+</script>
+</body>
+</html>
