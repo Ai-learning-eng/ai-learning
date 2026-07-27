@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 10 · Large Language Models</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#f6f8fa;--surface:#fff;--surface2:#eef1f5;--border:#dde2ea;
+  --text:#181c24;--muted:#6b7588;--accent:#2d6be4;--green:#1a8a52;
+  --amber:#c47d0a;--red:#c0392b;--purple:#6b3fa0;
+  --cbre:#003f2d;--cbre-light:#006a4e;--cbre-accent:#17e88f;
+  --sans:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+.topbar{background:var(--cbre);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+.day-pill{background:var(--cbre-accent);color:var(--cbre);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--mono);}
+.topbar-title{font-size:15px;font-weight:700;color:white;}
+.topbar-sub{font-size:12px;color:rgba(255,255,255,0.5);margin-left:auto;}
+nav{display:flex;background:var(--surface);border-bottom:2px solid var(--border);padding:0 24px;overflow-x:auto;}
+.tab{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);border:none;background:transparent;font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.page{display:none;max-width:900px;margin:0 auto;padding:32px 24px 80px;}
+.page.active{display:block;}
+.hero{padding:32px 0 28px;}
+.hero-badge{display:inline-block;background:rgba(45,107,228,0.1);border:1px solid rgba(45,107,228,0.3);color:var(--accent);font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.hero h1 span{color:var(--accent);}
+.hero p{font-size:15px;color:var(--muted);margin-top:10px;max-width:520px;line-height:1.6;}
+.divider{display:flex;align-items:center;gap:12px;margin:28px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-text{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.highlight-box{border-radius:12px;padding:16px 20px;margin:14px 0;display:flex;align-items:flex-start;gap:14px;}
+.highlight-box.blue{background:#eff6ff;border:1px solid #bfdbfe;}
+.highlight-box.green{background:#f0fdf4;border:1px solid #bbf7d0;}
+.highlight-box.amber{background:#fffbeb;border:1px solid #fde68a;}
+.hb-icon{font-size:22px;flex-shrink:0;margin-top:2px;}
+.hb-text{font-size:14px;color:#3a4050;line-height:1.7;}
+.hb-text strong{color:var(--text);font-weight:700;}
+/* MODEL COMPARE */
+.model-compare{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:20px 0;}
+@media(max-width:580px){.model-compare{grid-template-columns:1fr;}}
+.mc-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all 0.2s;}
+.mc-card:hover,.mc-card.selected{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.08);}
+.mc-card.anthropic{border-color:#e5e7eb;}
+.mc-card.anthropic.selected,.mc-card.anthropic:hover{border-color:var(--cbre);}
+.mc-card.openai.selected,.mc-card.openai:hover{border-color:var(--accent);}
+.mc-card.google.selected,.mc-card.google:hover{border-color:var(--amber);}
+.mc-logo{font-size:24px;margin-bottom:8px;}
+.mc-company{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:4px;}
+.mc-model{font-size:15px;font-weight:700;margin-bottom:8px;}
+.mc-specs{display:flex;flex-direction:column;gap:4px;}
+.mc-spec{display:flex;justify-content:space-between;font-size:12px;}
+.mc-spec .sl{color:var(--muted);}
+.mc-spec .sv{font-family:var(--mono);font-weight:600;}
+.model-detail{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:18px;margin:4px 0 16px;font-size:14px;color:#3a4050;line-height:1.75;display:none;}
+.model-detail.show{display:block;}
+/* TRAINING PHASES */
+.phase-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:20px 0;}
+.phase-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;gap:14px;align-items:flex-start;cursor:pointer;transition:all 0.15s;}
+.phase-item:hover{border-color:var(--accent);}
+.ph-num{font-size:22px;font-weight:800;font-family:var(--mono);color:var(--accent);flex-shrink:0;min-width:32px;}
+.ph-title{font-size:14px;font-weight:700;margin-bottom:3px;}
+.ph-desc{font-size:13px;color:var(--muted);line-height:1.5;}
+.ph-detail{background:var(--surface2);border-radius:6px;padding:10px;margin-top:8px;font-size:13px;color:#3a4050;line-height:1.7;display:none;}
+.ph-detail.show{display:block;}
+/* SCALE VIZ */
+.scale-bar{margin:8px 0;display:flex;align-items:center;gap:10px;}
+.sb-label{font-size:12px;font-weight:600;min-width:100px;text-align:right;}
+.sb-track{flex:1;height:10px;background:var(--surface2);border-radius:5px;overflow:hidden;}
+.sb-fill{height:100%;border-radius:5px;transition:width 1s ease;}
+.sb-val{font-size:12px;font-family:var(--mono);color:var(--accent);min-width:60px;}
+/* CBRE */
+.cbre-box{background:var(--cbre);border-radius:12px;padding:20px 24px;margin:20px 0;}
+.cbre-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cbre-accent);margin-bottom:8px;}
+.cbre-box h4{font-size:16px;font-weight:700;color:white;margin-bottom:12px;}
+.cbre-example-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:560px){.cbre-example-grid{grid-template-columns:1fr;}}
+.cbre-example{background:rgba(255,255,255,0.07);border-radius:8px;padding:12px;}
+.ce-icon{font-size:20px;margin-bottom:4px;display:block;}
+.ce-title{font-size:12px;font-weight:700;color:var(--cbre-accent);margin-bottom:3px;}
+.ce-desc{font-size:12px;color:#a8d5c2;line-height:1.5;}
+/* QUIZ */
+.quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;}
+.q-text{font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.5;}
+.q-options{display:flex;flex-direction:column;gap:8px;}
+.q-opt{padding:11px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--border);font-size:14px;background:var(--surface2);transition:all 0.15s;text-align:left;font-family:var(--sans);color:var(--text);}
+.q-opt:hover:not(:disabled){border-color:var(--accent);background:#eff6ff;}
+.q-opt.correct{background:#f0fdf4;border-color:var(--green);color:#166534;font-weight:600;}
+.q-opt.wrong{background:#fef2f2;border-color:var(--red);color:#991b1b;}
+.q-opt.reveal{opacity:0.4;}
+.q-feedback{margin-top:10px;font-size:13px;line-height:1.6;padding:10px 14px;border-radius:6px;display:none;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:#f0fdf4;color:#166534;}
+.q-feedback.no{background:#fef2f2;color:#991b1b;}
+.quiz-score{text-align:center;padding:32px;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:none;}
+.score-num{font-size:64px;font-weight:800;font-family:var(--mono);color:var(--accent);}
+.score-msg{font-size:15px;color:var(--muted);margin-top:12px;line-height:1.7;}
+.gloss-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+@media(max-width:560px){.gloss-grid{grid-template-columns:1fr;}}
+.gloss-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.gloss-term{font-size:12px;font-weight:700;font-family:var(--mono);color:var(--accent);margin-bottom:4px;}
+.gloss-def{font-size:13px;color:var(--muted);line-height:1.5;}
+.btn{padding:9px 18px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;border:none;transition:all 0.15s;}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--border);}
+.next-day{background:var(--cbre);border-radius:12px;padding:22px 24px;display:flex;align-items:center;gap:20px;margin-top:40px;flex-wrap:wrap;}
+.nd-left{flex:1;min-width:200px;}
+.nd-label{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:5px;}
+.nd-title{font-size:18px;font-weight:700;color:white;}
+.nd-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-top:3px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="day-pill">DAY 10</span>
+  <span class="topbar-title">Large Language Models</span>
+  <span class="topbar-sub">Week 2 · How AI Works</span>
+</div>
+<nav>
+  <button class="tab active" onclick="show('learn')">📖 Learn</button>
+  <button class="tab" onclick="show('models')">🤖 Model Comparison</button>
+  <button class="tab" onclick="show('training')">🏋 Training Phases</button>
+  <button class="tab" onclick="show('quiz')">⚡ Quiz</button>
+  <button class="tab" onclick="show('glossary')">📚 Glossary</button>
+</nav>
+
+<!-- LEARN -->
+<div id="page-learn" class="page active">
+  <div class="hero">
+    <div class="hero-badge">Day 10 · Week 2</div>
+    <h1>From architecture<br><span>to Claude</span></h1>
+    <p>LLMs are Transformer models trained at massive scale on vast text datasets. Understanding what makes them work — and where they fail — makes you a far more effective user and buyer.</p>
+  </div>
+
+  <div class="highlight-box blue">
+    <span class="hb-icon">🔑</span>
+    <div class="hb-text"><strong>What makes an LLM "large":</strong> Scale across three dimensions — more parameters (weights), more training data, more compute. The Scaling Laws (Kaplan et al., 2020) showed that model performance improves predictably with all three. This is why labs race to train bigger models.</div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">Scale matters — a lot</div><div class="divider-line"></div></div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0;">
+    <h4 style="font-size:14px;font-weight:700;margin-bottom:16px;">📊 How scale has grown since 2018</h4>
+    <div class="scale-bar"><span class="sb-label">BERT (2018)</span><div class="sb-track"><div class="sb-fill" style="width:1%;background:var(--muted)"></div></div><span class="sb-val">0.3B</span></div>
+    <div class="scale-bar"><span class="sb-label">GPT-2 (2019)</span><div class="sb-track"><div class="sb-fill" style="width:2%;background:var(--muted)"></div></div><span class="sb-val">1.5B</span></div>
+    <div class="scale-bar"><span class="sb-label">GPT-3 (2020)</span><div class="sb-track"><div class="sb-fill" style="width:18%;background:var(--accent)"></div></div><span class="sb-val">175B</span></div>
+    <div class="scale-bar"><span class="sb-label">GPT-4 (2023)</span><div class="sb-track"><div class="sb-fill" style="width:100%;background:var(--cbre)"></div></div><span class="sb-val">~1T est.</span></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">Parameters scale: 0.3B → ~1 trillion in 5 years. Each 10x increase brought qualitative capability jumps.</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">What LLMs are actually doing</div><div class="divider-line"></div></div>
+
+  <div class="highlight-box green">
+    <span class="hb-icon">🎯</span>
+    <div class="hb-text"><strong>Next token prediction.</strong> At its core, an LLM is trained on one task: predict the next token. Given "The lease expires in", what comes next? "2027"? "January"? "six"? By training on this task across trillions of examples, the model learns grammar, facts, reasoning, and style as compression artefacts — not explicit goals.</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🌐 Pre-training</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5">Trained on trillions of tokens from the internet, books, code, papers. Learns to predict the next token. Knows facts, language, reasoning — but is raw and unaligned.</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🎭 Fine-tuning (RLHF)</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5">Trained on human feedback to be helpful, harmless, and honest. Transforms raw capability into a useful assistant. This is what turns GPT-base into ChatGPT, or Anthropic's model into Claude.</p>
+    </div>
+  </div>
+
+  <div class="highlight-box amber">
+    <span class="hb-icon">⚠️</span>
+    <div class="hb-text"><strong>Emergent capabilities</strong> are a key — and surprising — property of large models. Abilities like multi-step reasoning, code generation, and translation were not explicitly trained. They emerged from scale. Nobody programmed Claude to reason — it learned to reason because reasoning is useful for predicting text.</div>
+  </div>
+
+  <div class="cbre-box">
+    <div class="cbre-label">Choosing the right LLM for CBRE</div>
+    <h4>Different tasks need different models</h4>
+    <div class="cbre-example-grid">
+      <div class="cbre-example">
+        <span class="ce-icon">📄</span>
+        <div class="ce-title">Long Document Analysis</div>
+        <div class="ce-desc">Use Claude (200K context). A 50-page lease fits entirely in context — no chunking needed for single document analysis.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">💻</span>
+        <div class="ce-title">Code & Data Analysis</div>
+        <div class="ce-desc">GPT-4o with code interpreter. Excellent for writing SQL queries, Python analysis, and working with spreadsheet data.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">🔍</span>
+        <div class="ce-title">High-Volume Processing</div>
+        <div class="ce-desc">Use smaller, faster models (Claude Haiku, GPT-4o-mini) for high-volume tasks like classifying thousands of property records. Same quality, fraction of the cost.</div>
+      </div>
+      <div class="cbre-example">
+        <span class="ce-icon">🌍</span>
+        <div class="ce-title">Multilingual Work</div>
+        <div class="ce-desc">Gemini 1.5 Pro has strong multilingual performance. For APAC and EMEA work involving Japanese, Arabic, or other scripts, test across models.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="next-day">
+    <div class="nd-left">
+      <div class="nd-label">Up next · Day 11</div>
+      <div class="nd-title">Inference & Deployment</div>
+      <div class="nd-sub">How LLMs run in production</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODELS -->
+<div id="page-models" class="page">
+  <div class="hero">
+    <div class="hero-badge">Model Comparison</div>
+    <h1>Claude vs GPT-4<br><span style="color:var(--accent)">vs Gemini</span></h1>
+    <p>The three frontier models CBRE should know. Click each to understand strengths, weaknesses, and ideal use cases.</p>
+  </div>
+
+  <div class="model-compare" id="model-compare"></div>
+  <div class="model-detail" id="model-detail"></div>
+
+  <div class="highlight-box blue">
+    <span class="hb-icon">💡</span>
+    <div class="hb-text"><strong>The honest answer:</strong> All three frontier models are excellent for most tasks. The differences matter at the margin — very long documents (Claude wins), coding tasks (GPT-4o strong), multilingual (Gemini strong). For most CBRE use cases, pick the one with the best enterprise contract and data processing agreement.</div>
+  </div>
+</div>
+
+<!-- TRAINING -->
+<div id="page-training" class="page">
+  <div class="hero">
+    <div class="hero-badge">Training Phases</div>
+    <h1>How Claude<br><span style="color:var(--accent)">was built</span></h1>
+    <p>From raw internet text to a helpful, honest, and harmless assistant — the three phases of LLM training.</p>
+  </div>
+
+  <div class="phase-grid" id="phase-grid"></div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-text">The compute behind LLMs</div><div class="divider-line"></div></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;">
+      <div style="font-size:28px;margin-bottom:6px">⚡</div>
+      <div style="font-size:22px;font-weight:800;font-family:var(--mono);color:var(--accent);margin-bottom:4px">~$100M</div>
+      <div style="font-size:12px;color:var(--muted)">Estimated cost to train a frontier model like GPT-4</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;">
+      <div style="font-size:28px;margin-bottom:6px">🔥</div>
+      <div style="font-size:22px;font-weight:800;font-family:var(--mono);color:var(--amber);margin-bottom:4px">~3 months</div>
+      <div style="font-size:12px;color:var(--muted)">Typical pre-training run duration for a frontier model</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;">
+      <div style="font-size:28px;margin-bottom:6px">🖥️</div>
+      <div style="font-size:22px;font-weight:800;font-family:var(--mono);color:var(--green);margin-bottom:4px">10,000+</div>
+      <div style="font-size:12px;color:var(--muted)">GPUs running in parallel during frontier model training</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <div class="hero-badge">Knowledge Check</div>
+    <h1>Test<br><span style="color:var(--accent)">yourself</span></h1>
+    <p>5 questions on LLMs — from training to model selection for CBRE.</p>
+  </div>
+  <div id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <div class="score-num" id="score-num"></div>
+    <div style="font-size:14px;color:var(--muted);margin-top:4px">out of 5</div>
+    <div class="score-msg" id="score-msg"></div>
+    <button class="btn btn-ghost" style="margin-top:20px" onclick="resetQuiz()">↺ Try again</button>
+  </div>
+</div>
+
+<!-- GLOSSARY -->
+<div id="page-glossary" class="page">
+  <div class="hero">
+    <div class="hero-badge">Your Vocabulary</div>
+    <h1>Day 10<br><span style="color:var(--accent)">Key Terms</span></h1>
+    <p>10 LLM terms — what every enterprise AI leader needs to know.</p>
+  </div>
+  <div class="gloss-grid" id="gloss-grid"></div>
+  <div class="highlight-box green" style="margin-top:24px">
+    <span class="hb-icon">🏆</span>
+    <div class="hb-text"><strong>Days 8-10 complete!</strong> You now understand the full technical stack from tokens → embeddings → transformers → LLMs. Days 11-12 cover inference and multimodal AI — then Week 2 is done!</div>
+  </div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// MODELS
+const models=[
+  {cls:'anthropic',logo:'🟤',company:'Anthropic',model:'Claude 3.5 / Claude 4',
+   specs:[['Context','200K tokens'],['Strength','Long docs, safety'],['Best for','Leases, reports']],
+   detail:'<strong>Claude\'s strengths:</strong><br><br>• <strong>Longest context window</strong> at 200K tokens (~500 pages) — entire lease portfolios can fit in a single context<br>• <strong>Safety-first design</strong> — Constitutional AI makes it less likely to hallucinate confidently or produce harmful outputs<br>• <strong>Strong at following complex instructions</strong> — multi-step, structured tasks with many constraints<br>• <strong>Excellent for professional writing</strong> — market reports, client emails, legal summaries<br><br><strong>CBRE ideal use cases:</strong> Lease abstraction (long context), market report drafting, client communication, complex multi-step prompts<br><br><strong>Watch out for:</strong> Slightly more conservative than GPT-4o — may decline borderline requests. Check enterprise pricing for high-volume use.'},
+  {cls:'openai',logo:'🟢',company:'OpenAI',model:'GPT-4o',
+   specs:[['Context','128K tokens'],['Strength','Code, multimodal'],['Best for','Data, analysis']],
+   detail:'<strong>GPT-4o\'s strengths:</strong><br><br>• <strong>Excellent coding ability</strong> — writing SQL for Snowflake, Python analysis, Excel/VBA<br>• <strong>Strong multimodal</strong> — understands images, charts, floor plans natively<br>• <strong>Faster and cheaper</strong> than Claude 3 Opus for many tasks<br>• <strong>Extensive plugin ecosystem</strong> — integrates with many enterprise tools<br><br><strong>CBRE ideal use cases:</strong> Data analysis, code generation, floor plan interpretation, property photo classification<br><br><strong>Watch out for:</strong> Data residency — check which region processes your data for EU/APAC compliance. OpenAI Enterprise addresses this.'},
+  {cls:'google',logo:'🔵',company:'Google DeepMind',model:'Gemini 1.5 Pro',
+   specs:[['Context','1M tokens'],['Strength','Multilingual, search'],['Best for','APAC, large corpus']],
+   detail:'<strong>Gemini 1.5 Pro\'s strengths:</strong><br><br>• <strong>1M token context window</strong> — can process an entire book or large portfolio of documents in one shot<br>• <strong>Strong multilingual performance</strong> — particularly for Asian languages (Japanese, Chinese, Korean) — valuable for CBRE APAC<br>• <strong>Google Search integration</strong> — can access live information where needed<br>• <strong>Deeply integrated with Google Workspace</strong> — Gmail, Docs, Slides, Sheets<br><br><strong>CBRE ideal use cases:</strong> APAC market work requiring non-English languages, very large document sets, Google Workspace integration<br><br><strong>Watch out for:</strong> Still catching up to Claude and GPT-4o on some reasoning benchmarks. Test on your specific use case.'},
+];
+
+const mc=document.getElementById('model-compare');
+const md=document.getElementById('model-detail');
+models.forEach((m,i)=>{
+  const card=document.createElement('div');
+  card.className=`mc-card ${m.cls}`;
+  card.innerHTML=`<div class="mc-logo">${m.logo}</div><div class="mc-company">${m.company}</div><div class="mc-model">${m.model}</div><div class="mc-specs">${m.specs.map(s=>`<div class="mc-spec"><span class="sl">${s[0]}</span><span class="sv">${s[1]}</span></div>`).join('')}</div>`;
+  card.onclick=()=>{
+    const isOpen=card.classList.contains('selected');
+    document.querySelectorAll('.mc-card').forEach(c=>c.classList.remove('selected'));
+    if(isOpen){md.classList.remove('show');}
+    else{card.classList.add('selected');md.innerHTML=m.detail;md.classList.add('show');}
+  };
+  mc.appendChild(card);
+});
+
+// TRAINING PHASES
+const phases=[
+  {num:'1',title:'Pre-training',desc:'The model learns from trillions of tokens of text. Task: predict the next token. Duration: months. Cost: tens of millions.',
+   detail:'Pre-training is where the model develops its "world knowledge." It trains on a massive corpus — Common Crawl (internet text), books, Wikipedia, academic papers, code repositories. By predicting the next token billions of times, the model internalises grammar, facts, reasoning patterns, and world knowledge as compressed statistical patterns.<br><br>The result is a base model — capable, but raw. It will complete text in any direction, including harmful ones. It has no concept of being helpful or following instructions.'},
+  {num:'2',title:'Supervised Fine-tuning (SFT)',desc:'Human trainers demonstrate ideal responses. The model learns to follow instructions and be helpful.',
+   detail:'After pre-training, the base model is fine-tuned on a curated dataset of human-written instruction-response pairs. Human trainers demonstrate: "Given this user request, here is an ideal response." The model learns to follow this pattern.<br><br>This is where the model starts to behave like an assistant rather than a raw text predictor. It learns to answer questions, follow formatting instructions, and stay on topic. SFT is relatively cheap compared to pre-training.'},
+  {num:'3',title:'RLHF — Human Feedback',desc:'Human raters rank responses. A reward model is trained. The LLM is optimised to produce highly-rated outputs.',
+   detail:'RLHF (Reinforcement Learning from Human Feedback) is the final alignment step. Human raters compare pairs of model responses and choose the better one. A separate "reward model" is trained to predict which responses humans prefer.<br><br>The LLM is then fine-tuned using reinforcement learning to maximise the reward model\'s score. This optimises for helpfulness, honesty, and safety simultaneously — without needing explicit rules for every situation.<br><br>For Anthropic\'s Claude, this is augmented by Constitutional AI — the model also critiques its own outputs against a written set of principles.'},
+];
+
+const pg=document.getElementById('phase-grid');
+phases.forEach((p,i)=>{
+  const div=document.createElement('div');
+  div.className='phase-item';
+  div.innerHTML=`<div class="ph-num">${p.num}</div><div><div class="ph-title">${p.title}</div><div class="ph-desc">${p.desc}</div><div class="ph-detail" id="ph${i}">${p.detail}</div></div>`;
+  div.onclick=()=>{
+    const det=document.getElementById('ph'+i);
+    det.classList.toggle('show');
+  };
+  pg.appendChild(div);
+});
+
+// QUIZ
+const questions=[
+  {q:"At its core, LLMs are trained on a single task. What is it?",
+    opts:["Answering questions about a specific domain","Classifying text into predefined categories","Predicting the next token — from which all other capabilities emerge","Translating between languages"],
+    correct:2,
+    feedback:"Next token prediction. By training on this single task across trillions of examples, LLMs learn grammar, facts, reasoning, and style as side effects. No one explicitly programmed Claude to reason — it learned that reasoning helps it predict the next token more accurately."},
+  {q:"What are 'emergent capabilities' in large language models?",
+    opts:["Capabilities explicitly programmed by the model's developers","Capabilities that appear at scale without being directly trained — like multi-step reasoning","Bugs or errors that appear in larger models","Capabilities from previous model versions that are reused"],
+    correct:1,
+    feedback:"Emergent capabilities arise from scale. Multi-step reasoning, code generation, translation, and logical deduction were not directly trained — they emerged because they're useful for predicting text, and at sufficient scale the model developed them as compression strategies. This surprised the researchers."},
+  {q:"CBRE needs to analyse a complete 60-page lease document in a single API call. Which model is best suited?",
+    opts:["GPT-4o-mini — fastest and cheapest","Gemini 1.5 Pro — multilingual","Claude — 200K token context window handles the entire document in one call","BERT — specialised for document understanding"],
+    correct:2,
+    feedback:"Claude's 200K context window. A 60-page lease ≈ ~30,000 tokens — well within Claude's context. GPT-4o's 128K context would also work. The key advantage of long context is that the model sees the entire document at once — no chunking, no loss of cross-reference context, full document coherence."},
+  {q:"What is the role of RLHF (Reinforcement Learning from Human Feedback) in LLM training?",
+    opts:["It is the main pre-training phase where the model learns from internet text","It fine-tunes the model based on human preference ratings — aligning it to be helpful, harmless, and honest","It compresses the model to run faster on smaller hardware","It trains the model on domain-specific data like real estate documents"],
+    correct:1,
+    feedback:"RLHF is the alignment phase. Human raters compare model responses and choose the better one. A reward model learns to predict human preferences, and the LLM is fine-tuned to maximise that reward. This transforms a raw, capable-but-unaligned base model into a safe, helpful assistant like Claude or ChatGPT."},
+  {q:"CBRE is building a high-volume property classification system — processing 50,000 listings per day. What model strategy makes most sense?",
+    opts:["Use the most capable frontier model (GPT-4, Claude 3 Opus) for best accuracy","Use a smaller, faster, cheaper model (Claude Haiku, GPT-4o-mini) — quality is sufficient for classification and cost is 10-20x lower","Use an open-source model to avoid API costs entirely","Fine-tune a custom model from scratch on CBRE property data"],
+    correct:1,
+    feedback:"Smaller models for high-volume classification. For a well-defined classification task, a smaller model (Claude Haiku, GPT-4o-mini) achieves comparable quality at 10-20x lower cost. Frontier models are overkill for simple classification. Save large models for complex reasoning, long document analysis, and nuanced generation tasks."},
+];
+
+let answers={};
+function buildQuiz(){
+  const c=document.getElementById('quiz-container');
+  c.innerHTML='';answers={};
+  document.getElementById('quiz-score').style.display='none';
+  questions.forEach((q,qi)=>{
+    const div=document.createElement('div');
+    div.className='quiz-q';
+    div.innerHTML=`<div class="q-text">Q${qi+1}. ${q.q}</div><div class="q-options">${q.opts.map((o,oi)=>`<button class="q-opt" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join('')}</div><div class="q-feedback" id="qf${qi}"></div>`;
+    c.appendChild(div);
+  });
+}
+function answer(qi,oi){
+  if(answers[qi]!==undefined)return;
+  answers[qi]=oi;
+  const q=questions[qi],ok=oi===q.correct;
+  q.opts.forEach((_,i)=>{const b=document.getElementById(`q${qi}o${i}`);b.disabled=true;if(i===q.correct)b.classList.add('correct');else if(i===oi&&!ok)b.classList.add('wrong');else b.classList.add('reveal');});
+  const fb=document.getElementById('qf'+qi);
+  fb.textContent=(ok?'✓ ':'✗ ')+q.feedback;
+  fb.className='q-feedback show '+(ok?'ok':'no');
+  if(Object.keys(answers).length===questions.length)setTimeout(showScore,600);
+}
+function showScore(){
+  const score=questions.filter((q,i)=>answers[i]===q.correct).length;
+  const msgs=['Revisit the Learn tab — focus on what makes LLMs work and how to choose between them.','A couple of gaps — the Model Comparison and Training tabs will fill them in.','Solid LLM understanding. Review what you missed.','Strong — you can have a credible conversation about LLMs with any technical or business stakeholder. Day 11 awaits!','Perfect! LLMs are yours. From tokens to training to model selection — the full picture. 🚀'];
+  document.getElementById('score-num').textContent=score;
+  document.getElementById('score-msg').textContent=msgs[score];
+  document.getElementById('quiz-score').style.display='block';
+  document.getElementById('quiz-score').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetQuiz(){buildQuiz();}
+
+const glossary=[
+  {term:"LLM",def:"Large Language Model. A Transformer trained at scale on text. Predicts the next token. Claude, GPT-4, Gemini."},
+  {term:"Pre-training",def:"The initial training phase on trillions of tokens. Builds world knowledge and language capability."},
+  {term:"Fine-tuning",def:"Additional training on a smaller, curated dataset to specialise behaviour or align to human preferences."},
+  {term:"RLHF",def:"Reinforcement Learning from Human Feedback. Aligns the model to be helpful, harmless, and honest using human preference ratings."},
+  {term:"Scaling Laws",def:"Empirical rules showing model performance improves predictably with more parameters, data, and compute."},
+  {term:"Emergent Capabilities",def:"Abilities that appear at scale without being directly trained — like multi-step reasoning and code generation."},
+  {term:"Base Model",def:"A pre-trained model before alignment fine-tuning. Capable but raw — not safe for direct deployment."},
+  {term:"Parameters",def:"Learnable weights in the model. GPT-4: ~1 trillion. Claude: comparable. More parameters = more capacity."},
+  {term:"Inference",def:"Running the model to generate output. Training happens once; inference happens every time a user sends a message."},
+  {term:"Model Card",def:"Documentation describing a model's capabilities, limitations, training data, and intended use cases. Essential for enterprise evaluation."},
+];
+const gg=document.getElementById('gloss-grid');
+glossary.forEach(g=>{const d=document.createElement('div');d.className='gloss-item';d.innerHTML=`<div class="gloss-term">${g.term}</div><div class="gloss-def">${g.def}</div>`;gg.appendChild(d);});
+buildQuiz();
+</script>
+</body>
+</html>
